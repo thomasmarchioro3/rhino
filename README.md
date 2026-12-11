@@ -121,6 +121,11 @@ All methods of one model and trial share the same abstraction output, as in the 
 | Matching | Not stated | A sub-technique counts as its parent (T1595.002 = T1595). |
 | ATT&CK version | Not stated | v17.1 (April 2025). |
 
+## Reproduction attempt
+
+A first run on CICIDS2017 with a local `qwen3.5:9b` model did **not** reproduce the paper's main
+result. See `experiments/2026-12-11_cicids2017_qwen3.5-9b/REPORT.md` for the numbers and the reasons.
+
 ## Not implemented
 
 - The DAPT2020 and IoT23 datasets (not in `data/`).
