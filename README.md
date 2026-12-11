@@ -24,7 +24,16 @@ RHINO maps network traffic that a NIDS already flagged as malicious to MITRE ATT
 
 - Python 3.12 and [uv](https://docs.astral.sh/uv/).
 - The CICIDS2017 CSV files in `data/cicids2017/` (`monday.csv` … `friday.csv`). These are the
-  CICFlowMeter flows of the corrected CICIDS2017 release, with the `Attempted Category` column.
+  CICFlowMeter flows of the corrected CICIDS2017 release by Engelen et al., with the
+  `Attempted Category` column. To get them:
+  1. Download `dataset.zip` from the
+     [WTMC 2021 dataset page](https://intrusion-detection.distrinet-research.be/WTMC2021/index.html)
+     (direct link: <https://intrusion-detection.distrinet-research.be/WTMC2021/Dataset/dataset.zip>).
+  2. Unzip it and put the five day files in `data/cicids2017/`.
+
+  The dataset authors ask you to cite: G. Engelen, V. Rimmer and W. Joosen, "Troubleshooting an
+  Intrusion Detection Dataset: the CICIDS2017 Case Study," IEEE Security and Privacy Workshops
+  (SPW), 2021, pp. 7-12, doi: 10.1109/SPW53761.2021.00009.
 - Network access once, to download MITRE ATT&CK Enterprise v17.1 into `data/attack/`.
 - An OpenAI-compatible LLM endpoint: OpenAI, DeepSeek, Gemini, vLLM or a local Ollama server.
 
