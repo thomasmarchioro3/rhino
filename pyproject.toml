@@ -1,13 +1,20 @@
 [project]
 name = "rhino"
 version = "0.1.0"
-description = "Add your description here"
+description = "Reimplementation of RHINO: LLM mapping of NIDS flows to MITRE ATT&CK techniques"
 readme = "README.md"
 authors = [
     { name = "thomasmarchioro3", email = "thomasmarchioro3@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+    "openai>=3.66.0",
+    "pandas>=3.1.2",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.10.0",
+    "tqdm>=4.70.1",
+]
 
 [project.scripts]
 rhino = "rhino:main"
