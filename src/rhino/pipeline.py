@@ -97,6 +97,13 @@ def run(groups, llm, kb, method, out_dir, exp, workers=1):
         res_file = res_dir / f"{group['id']}.json"
         if res_file.exists():
             return
+        full = root / "rhino" / f"exp{exp}" / f"{group['id']}.json"
+        if method == "rhino-noref" and full.exists():
+            # Same calls as the full pipeline up to fusion: reuse them instead of re-querying.
+            r = json.loads(full.read_text())
+            r["trace"] = [t for t in r["trace"] if t["stage"] != "refine"]
+            res_file.write_text(_dump({**r, "ranked": r["fused"], "reused_from": str(full)}))
+            return
         abs_file = abs_dir / f"{group['id']}.json"
         if opts and opts.get("abstraction") is False:
             behavior = None
