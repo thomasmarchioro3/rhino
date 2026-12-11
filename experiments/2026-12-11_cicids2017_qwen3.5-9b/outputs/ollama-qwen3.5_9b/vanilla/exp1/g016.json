@@ -1,0 +1,71 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1595.002",
+   "technique_name": "Active Scanning: Automated Scanning",
+   "tactic": "Discovery",
+   "reason": "The traffic exhibits a deliberate, paced enumeration strategy with one new flow per minute and consistent inter-flow gaps (~64s), originating from a single source targeting a specific destination. This pattern is characteristic of automated scanning tools performing active discovery rather than manual probing or normal browsing.",
+   "official_name": "Vulnerability Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may scan victims for vulnerabilities that can be used during targeting. Vulnerability scans typically check if the configuration of a target host/application (ex: software and version) potentially aligns with the target of a specific exploit the adversary may seek to use. These scans may also include more broad attempts to Gather Victim Host Information that can be used to identify more commonly known, exploitable vulnerabilities. Vulnerability scans typically harvest running software and version numbers via server banners, listening ports, or other network artifacts. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites",
+   "error": "tactic 'Discovery' is not a valid tactic for T1595.002; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1082",
+   "technique_name": "System and Application Identity Collection",
+   "tactic": "Discovery",
+   "reason": "The heavy asymmetry in byte distribution (destination sends ~181KB vs source sends ~48KB) combined with the lack of forward payload suggests the attacker is connecting to receive server responses. This behavior aligns with 'banner grabbing' or fingerprinting to collect system/application identity information.",
+   "official_name": "System Information Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "An adversary may attempt to get detailed information about the operating system and hardware, including version, patches, hotfixes, service packs, and architecture. Adversaries may use the information from System Information Discovery during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions. Tools such as Systeminfo can be used to gather detailed system information. If running with privileged access, a breakdown of system data can be gathered through the systemsetup configuration tool on macOS. As an example, adversaries with user-level access can execute the df -aH command to obtain currently mo",
+   "error": null
+  },
+  {
+   "technique_id": "T1096",
+   "technique_name": "Web Service Scanning",
+   "tactic": "Discovery",
+   "reason": "The traffic targets port 80 (HTTP) with a specific pattern of establishing connections and immediately closing them after receiving data, which is indicative of scanning web services to identify available endpoints or service versions.",
+   "official_name": null,
+   "official_tactics": null,
+   "official_description": null,
+   "error": "technique ID 'T1096' does not exist in MITRE ATT&CK v17.1"
+  },
+  {
+   "technique_id": "T1595.001",
+   "technique_name": "Active Scanning: Manual Scanning",
+   "tactic": "Discovery",
+   "reason": "While the pacing suggests automation, the specific targeting of a single destination IP could also represent manual reconnaissance or a semi-automated script run by an adversary to map internal network assets.",
+   "official_name": "Scanning IP Blocks",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may scan victim IP blocks to gather information that can be used during targeting. Public IP addresses may be allocated to organizations by block, or a range of sequential addresses. Adversaries may scan IP blocks in order to Gather Victim Network Information, such as which IP addresses are actively in use as well as more detailed information about hosts assigned these addresses. Scans may range from simple pings (ICMP requests and responses) to more nuanced scans that may reveal host software/versions via server banners or other network artifacts. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites/Domains or Search O",
+   "error": "tactic 'Discovery' is not a valid tactic for T1595.001; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1046",
+   "technique_name": "Network Service Discovery",
+   "tactic": "Discovery",
+   "reason": "By establishing TCP connections and analyzing the response data (payload) from the HTTP service, the adversary is attempting to discover what network services are running on the target host.",
+   "official_name": "Network Service Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. Common methods to acquire this information include port, vulnerability, and/or wordlist scans using tools that are brought onto a system. Within cloud environments, adversaries may attempt to discover services running on other cloud hosts. Additionally, if the cloud environment is connected to a on-premises environment, adversaries may be able to identify services running on non-cloud systems as well. Within macOS environments, adversaries may use the native Bonjour application to discover services runni",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"All flows contain SYN and ACK flags (indicating established connections)\",\n  \"All flows contain PSH flag (indicating data push)\",\n  \"All flows terminate with FIN flag (graceful connection close)\",\n  \"No RST or URG flags observed\",\n  \"Zero percentage of flows without response or payload\"\n ],\n \"volume_features\": {\n  \"forward_bytes_mean\": 48170.0,\n  \"backward_bytes_mean\": 181200.0,\n  \"asymmetry_ratio\": 3.76,\n  \"total_forward_bytes\": 867119,\n  \"total_backward_bytes\": 3261770\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1091.5,\n  \"flows_per_minute\": 0.99,\n  \"inter_flow_gap_mean_seconds\": 64.21,\n  \"flow_duration_mean_seconds\": 66.81,\n  \"distinct_source_ports\": 18\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80. The connection pattern shows the source initiating all sessions, utilizing distinct ephemeral ports for each of the 18 flows. Temporally, the activity spans approximately 18 minutes with a very low rate of roughly one new flow per minute and highly consistent inter-flow gaps (mean ~64s), suggesting a deliberate, paced enumeration or probing strategy rather than a bursty attack or normal user browsing. Protocol analysis reveals that every connection is fully established (SYN+ACK present) and terminated gracefully (FIN present), with no resets observed. The byte distribution is heavily asymmetric: the destination sends significantly more data back to the source (mean ~181KB) than the source sends forward (mean ~48KB). This specific asymmetry, combined with the low flow rate and consistent timing, strongly suggests a 'fingerprinting' or 'banner grabbing' activity where the attacker connects to the HTTP service, receives the server's response headers or content, and then immediately closes the connection. The lack of payload in the forward direction implies the source is not sending requests but only listening for the server's response.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1595.002\",\n      \"technique_name\": \"Active Scanning: Automated Scanning\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The traffic exhibits a deliberate, paced enumeration strategy with one new flow per minute and consistent inter-flow gaps (~64s), originating from a single source targeting a specific destination. This pattern is characteristic of automated scanning tools performing active discovery rather than manual probing or normal browsing.\"\n    },\n    {\n      \"technique_id\": \"T1082\",\n      \"technique_name\": \"System and Application Identity Collection\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The heavy asymmetry in byte distribution (destination sends ~181KB vs source sends ~48KB) combined with the lack of forward payload suggests the attacker is connecting to receive server responses. This behavior aligns with 'banner grabbing' or fingerprinting to collect system/application identity information.\"\n    },\n    {\n      \"technique_id\": \"T1096\",\n      \"technique_name\": \"Web Service Scanning\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The traffic targets port 80 (HTTP) with a specific pattern of establishing connections and immediately closing them after receiving data, which is indicative of scanning web services to identify available endpoints or service versions.\"\n    },\n    {\n      \"technique_id\": \"T1595.001\",\n      \"technique_name\": \"Active Scanning: Manual Scanning\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"While the pacing suggests automation, the specific targeting of a single destination IP could also represent manual reconnaissance or a semi-automated script run by an adversary to map internal network assets.\"\n    },\n    {\n      \"technique_id\": \"T1046\",\n      \"technique_name\": \"Network Service Discovery\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"By establishing TCP connections and analyzing the response data (payload) from the HTTP service, the adversary is attempting to discover what network services are running on the target host.\"\n    }\n  ]\n}",
+   "tokens": 1219
+  }
+ ],
+ "group_id": "g016"
+}

@@ -1,0 +1,71 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1046",
+   "technique_name": "Network Service Discovery",
+   "tactic": "Discovery",
+   "reason": "The traffic exhibits a classic port scan pattern originating from a single source (172.16.0.1) targeting 1,001 distinct ports on the destination. The forward direction consists almost exclusively of single-packet probes with zero payload and SYN flags, while reverse directions contain larger responses, indicating the initiator is actively probing for open services (HTTP, FTP, SSH, SMB, etc.) to enumerate the target's network topology.",
+   "official_name": "Network Service Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. Common methods to acquire this information include port, vulnerability, and/or wordlist scans using tools that are brought onto a system. Within cloud environments, adversaries may attempt to discover services running on other cloud hosts. Additionally, if the cloud environment is connected to a on-premises environment, adversaries may be able to identify services running on non-cloud systems as well. Within macOS environments, adversaries may use the native Bonjour application to discover services runni",
+   "error": null
+  },
+  {
+   "technique_id": "T1085",
+   "technique_name": "Network Service Discovery",
+   "tactic": "Discovery",
+   "reason": "The scan specifically targets a wide range of well-known service ports (21, 22, 443, 445, etc.) and protocols (TCP/UDP/ICMP), which aligns with the technique of identifying available network services to understand the target's capabilities. The high volume of flows (360/min) and rapid inter-flow gaps confirm automated enumeration.",
+   "official_name": null,
+   "official_tactics": null,
+   "official_description": null,
+   "error": "technique ID 'T1085' does not exist in MITRE ATT&CK v17.1"
+  },
+  {
+   "technique_id": "T1595",
+   "technique_name": "Active Scanning",
+   "tactic": "Reconnaissance",
+   "reason": "The behavior represents active scanning where the adversary initiates connections to a specific target (192.168.10.50) rather than passively listening. The traffic shows an aggressive probing strategy with high flow rates and short gaps, characteristic of active reconnaissance tools attempting to map the attack surface.",
+   "official_name": "Active Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting. Active scans are those where the adversary probes victim infrastructure via network traffic, as opposed to other forms of reconnaissance that do not involve direct interaction. Adversaries may perform different forms of active scanning depending on what information they seek to gather. These scans can also be performed in various ways, including using native features of network protocols such as ICMP. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites/Domains or Search Open Technical Databases), establishing operational re",
+   "error": null
+  },
+  {
+   "technique_id": "T1047",
+   "technique_name": "Virtual Machine Management Interface",
+   "tactic": "Discovery",
+   "reason": "While less certain without specific port confirmation, scans often include management interfaces. However, given the broad range of ports (including 80, 22, 445), this is a general service discovery scan. If the scan includes specific hypervisor ports (e.g., 9090, 6082), it would map here; based on current data, T1046 is the primary fit, but T1047 is often co-occurring in such scans if management ports are hit.",
+   "official_name": "Windows Management Instrumentation",
+   "official_tactics": [
+    "Execution"
+   ],
+   "official_description": "Adversaries may abuse Windows Management Instrumentation (WMI) to execute malicious commands and payloads. WMI is designed for programmers and is the infrastructure for management data and operations on Windows systems. WMI is an administration feature that provides a uniform environment to access Windows system components. The WMI service enables both local and remote access, though the latter is facilitated by Remote Services such as Distributed Component Object Model and Windows Remote Management. Remote WMI over DCOM operates using port 135, whereas WMI over WinRM operates over port 5985 when using HTTP and 5986 for HTTPS. An adversary can use WMI to interact with local and remote system",
+   "error": "tactic 'Discovery' is not a valid tactic for T1047; valid tactics: Execution"
+  },
+  {
+   "technique_id": "T1598",
+   "technique_name": "Active Scanning",
+   "tactic": "Reconnaissance",
+   "reason": "The high velocity of the scan (360 flows/minute) and the specific pattern of SYN/RST flags indicate an automated tool performing active scanning to identify live hosts or services, fitting the definition of Active Scanning under Reconnaissance.",
+   "official_name": "Phishing for Information",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may send phishing messages to elicit sensitive information that can be used during targeting. Phishing for information is an attempt to trick targets into divulging information, frequently credentials or other actionable information. Phishing for information is different from Phishing in that the objective is gathering data from the victim rather than executing malicious code. All forms of phishing are electronically delivered social engineering. Phishing can be targeted, known as spearphishing. In spearphishing, a specific individual, company, or industry will be targeted by the adversary. More generally, adversaries can conduct non-targeted phishing, such as in mass credential ",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": \"1001 distinct ports (including 80, 21, 22, 443, 445, etc.)\",\n \"service\": \"Multiple services (HTTP, FTP, SSH, HTTPS, SMB, NFS, Oracle, PostgreSQL)\",\n \"protocol\": \"TCP/UDP/ICMP\",\n \"key_protocol_features\": [\n  \"SYN flag present in 99.9% of flows\",\n  \"RST flag present in 99.5% of flows\",\n  \"FIN flag present in 0.6% of flows\",\n  \"ACK flag present in 99.9% of flows\",\n  \"Forward direction contains almost exclusively single packets (mean 1.083) with zero payload (median 0 bytes)\",\n  \"Reverse direction contains larger payloads (mean 30.8 bytes, max 11600 bytes)\",\n  \"99.4% of flows contain no payload\"\n ],\n \"volume_features\": {\n  \"total_flows\": 31816,\n  \"distinct_destinations_contacted\": 1001,\n  \"total_forward_bytes\": 9350,\n  \"total_reverse_bytes\": 980086,\n  \"flows_per_minute\": 360.1\n },\n \"timing_features\": {\n  \"active_span_seconds\": 5301.1,\n  \"mean_inter_flow_gap_s\": 0.1666,\n  \"median_inter_flow_gap_s\": 0.000145,\n  \"p95_inter_flow_gap_s\": 0.00277,\n  \"max_inter_flow_gap_s\": 2145.0,\n  \"mean_flow_duration_s\": 0.02168,\n  \"median_flow_duration_s\": 3.2e-05\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific destination IP (192.168.10.50) across 1,001 distinct destination ports over a span of approximately 53 minutes. The behavior is characterized by a high-volume port scan where the initiator sends connection initiation packets (SYN) to hundreds of different services. The traffic exhibits extreme asymmetry: the forward direction (initiator to target) consists almost entirely of single-packet probes with zero payload, while the reverse direction contains significantly larger responses (up to 11.6 KB). The TCP flags indicate that nearly all flows are initiated with SYN and terminated or rejected with RST, suggesting the target services are either closed, filtered, or actively rejecting the connection attempts rather than establishing a session. The timing statistics show a high rate of activity (360 flows/minute) with very short inter-flow gaps (median 0.145ms), indicating rapid sequential probing. This pattern is consistent with an automated network reconnaissance scan attempting to enumerate open ports and services on the target host.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1046\",\n      \"technique_name\": \"Network Service Discovery\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The traffic exhibits a classic port scan pattern originating from a single source (172.16.0.1) targeting 1,001 distinct ports on the destination. The forward direction consists almost exclusively of single-packet probes with zero payload and SYN flags, while reverse directions contain larger responses, indicating the initiator is actively probing for open services (HTTP, FTP, SSH, SMB, etc.) to enumerate the target's network topology.\"\n    },\n    {\n      \"technique_id\": \"T1085\",\n      \"technique_name\": \"Network Service Discovery\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The scan specifically targets a wide range of well-known service ports (21, 22, 443, 445, etc.) and protocols (TCP/UDP/ICMP), which aligns with the technique of identifying available network services to understand the target's capabilities. The high volume of flows (360/min) and rapid inter-flow gaps confirm automated enumeration.\"\n    },\n    {\n      \"technique_id\": \"T1595\",\n      \"technique_name\": \"Active Scanning\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"The behavior represents active scanning where the adversary initiates connections to a specific target (192.168.10.50) rather than passively listening. The traffic shows an aggressive probing strategy with high flow rates and short gaps, characteristic of active reconnaissance tools attempting to map the attack surface.\"\n    },\n    {\n      \"technique_id\": \"T1047\",\n      \"technique_name\": \"Virtual Machine Management Interface\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"While less certain without specific port confirmation, scans often include management interfaces. However, given the broad range of ports (including 80, 22, 445), this is a general service discovery scan. If the scan includes specific hypervisor ports (e.g., 9090, 6082), it would map here; based on current data, T1046 is the primary fit, but T1047 is often co-occurring in such scans if management ports are hit.\"\n    },\n    {\n      \"technique_id\": \"T1598\",\n      \"technique_name\": \"Active Scanning\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"The high velocity of the scan (360 flows/minute) and the specific pattern of SYN/RST flags indicate an automated tool performing active scanning to identify live hosts or services, fitting the definition of Active Scanning under Reconnaissance.\"\n    }\n  ]\n}",
+   "tokens": 1501
+  }
+ ],
+ "group_id": "g012"
+}

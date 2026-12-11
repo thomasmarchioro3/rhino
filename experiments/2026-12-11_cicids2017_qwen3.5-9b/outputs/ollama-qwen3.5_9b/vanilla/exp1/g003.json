@@ -1,0 +1,73 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1048",
+   "technique_name": "Exfiltration Over Alternative Protocol",
+   "tactic": "Exfiltration",
+   "reason": "The traffic shows a highly asymmetric data flow where the internal host pushes significant data (~4.3 KB mean, up to 134 KB max) to an external IP on port 8080 while receiving negligible responses (~129 B). The 'connect-and-push' pattern with immediate closure (SYN+FIN flags present, no RST) indicates the host is actively uploading data to a remote sink, consistent with exfiltration over HTTP or a custom web service.",
+   "official_name": "Exfiltration Over Alternative Protocol",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may steal data by exfiltrating it over a different protocol than that of the existing command and control channel. The data may also be sent to an alternate network location from the main command and control server. Alternate protocols include FTP, SMTP, HTTP/S, DNS, SMB, or any other network protocol not being used as the main command and control channel. Adversaries may also opt to encrypt and/or obfuscate these alternate channels. Exfiltration Over Alternative Protocol can be done using various common operating system utilities such as Net/SMB or FTP. On macOS and Linux curl may be used to invoke protocols such as HTTP/S or FTP/S to exfiltrate data from a system. Many IaaS and",
+   "error": null
+  },
+  {
+   "technique_id": "T1071",
+   "technique_name": "Application Layer Protocol",
+   "tactic": "Command and Control",
+   "reason": "The destination port 8080 is commonly used for alternative command-and-control channels (e.g., custom web shells, C2 servers) to evade standard firewall rules that allow standard HTTP/HTTPS on ports 80/443. The traffic utilizes the 'http-alt' service, suggesting the use of a non-standard or obfuscated application layer protocol for communication.",
+   "official_name": "Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may communicate using OSI application layer protocols to avoid detection/network filtering by blending in with existing traffic. Commands to the remote system, and often the results of those commands, will be embedded within the protocol traffic between the client and server. Adversaries may utilize many different protocols, including those used for web browsing, transferring files, electronic mail, DNS, or publishing/subscribing. For connections that occur internally within an enclave (such as those between a proxy or pivot node and other nodes), commonly used protocols are SMB, SSH, or RDP.",
+   "error": null
+  },
+  {
+   "technique_id": "T1567",
+   "technique_name": "Exfiltration Over Web Service",
+   "tactic": "Exfiltration",
+   "reason": "The behavior of establishing short-lived TCP connections to a specific external IP on port 8080 and immediately closing them after pushing data is characteristic of exfiltrating files or command outputs via a web service endpoint. The lack of sustained sessions (mean duration <0.1s) suggests the payload is sent in discrete chunks per connection.",
+   "official_name": "Exfiltration Over Web Service",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel. Popular Web services acting as an exfiltration mechanism may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to compromise. Firewall rules may also already exist to permit traffic to these services. Web service providers also commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
+   "error": null
+  },
+  {
+   "technique_id": "T1568",
+   "technique_name": "Single Protocol Endpoint",
+   "tactic": "Command and Control",
+   "reason": "The traffic targets a single, specific external IP address (205.174.165.73) on a fixed port (8080). This indicates the use of a dedicated endpoint for command-and-control or data exfiltration, rather than a distributed infrastructure.",
+   "official_name": "Dynamic Resolution",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may dynamically establish connections to command and control infrastructure to evade common detections and remediations. This may be achieved by using malware that shares a common algorithm with the infrastructure the adversary uses to receive the malware's communications. These calculations can be used to dynamically adjust parameters such as the domain name, IP address, or port number the malware uses for command and control. Adversaries may use dynamic resolution for the purpose of Fallback Channels. When contact is lost with the primary command and control server malware may employ dynamic resolution as a means to reestablishing command and control.",
+   "error": null
+  },
+  {
+   "technique_id": "T1090",
+   "technique_name": "Proxy",
+   "tactic": "Command and Control",
+   "reason": "While less definitive without packet payload inspection, the use of port 8080 (often associated with proxies or reverse proxies) combined with the asymmetric data push could indicate the internal host is communicating through a proxy server to reach the final C2 destination, or the traffic itself is being proxied.",
+   "official_name": "Proxy",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may use a connection proxy to direct network traffic between systems or act as an intermediary for network communications to a command and control server to avoid direct connections to their infrastructure. Many tools exist that enable traffic redirection through proxies or port redirection, including HTRAN, ZXProxy, and ZXPortMap. Adversaries use these types of proxies to manage command and control communications, reduce the number of simultaneous outbound network connections, provide resiliency in the face of connection loss, or to ride over existing trusted communications paths between victims to avoid suspicion. Adversaries may chain together multiple proxies to further disgu",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"192.168.10.8\",\n \"destination\": \"205.174.165.73\",\n \"destination_port\": 8080,\n \"service\": \"http-alt\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"All flows contain SYN and ACK flags (connection establishment)\",\n  \"All flows contain PSH flag (data push)\",\n  \"All flows terminate with FIN flag (graceful close)\",\n  \"No RST flags observed\",\n  \"No URG flags observed\"\n ],\n \"volume_features\": {\n  \"forward_bytes_mean\": 4362.0,\n  \"backward_bytes_mean\": 128.7,\n  \"asymmetry_ratio\": 33.9,\n  \"max_forward_bytes\": 134300.0,\n  \"max_backward_bytes\": 139.0\n },\n \"timing_features\": {\n  \"total_duration_seconds\": 1551.9,\n  \"mean_inter_flow_gap_seconds\": 13.38,\n  \"median_inter_flow_gap_seconds\": 10.08,\n  \"flows_per_minute\": 4.52,\n  \"mean_flow_duration_seconds\": 0.0972\n }\n}\n\nBehavior description:\nThe traffic originates from an internal host (192.168.10.8) targeting a specific external IP (205.174.165.73) on port 8080. The connection pattern is highly asymmetric: the initiator sends significantly more data (mean ~4.3 KB) than it receives (mean ~129 B), with a maximum payload of 134 KB in one direction versus 139 B in the reverse. This suggests the internal host is actively pushing data to the external server, which responds minimally. The temporal behavior shows a steady stream of short-lived connections (mean duration <0.1s) with an average gap of ~13 seconds between flows, indicating a probing or enumeration activity rather than a sustained session. Crucially, every single flow includes both SYN and FIN flags, implying that each connection is established and then immediately closed after the data transfer, without any reset (RST). This 'connect-and-push' pattern, combined with the high volume of distinct source ports used to reach the same destination, is characteristic of a host attempting to exfiltrate data or perform a specific payload delivery to an external command-and-control server or data sink, resetting connections immediately after transmission.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1048\",\n      \"technique_name\": \"Exfiltration Over Alternative Protocol\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The traffic shows a highly asymmetric data flow where the internal host pushes significant data (~4.3 KB mean, up to 134 KB max) to an external IP on port 8080 while receiving negligible responses (~129 B). The 'connect-and-push' pattern with immediate closure (SYN+FIN flags present, no RST) indicates the host is actively uploading data to a remote sink, consistent with exfiltration over HTTP or a custom web service.\"\n    },\n    {\n      \"technique_id\": \"T1071\",\n      \"technique_name\": \"Application Layer Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The destination port 8080 is commonly used for alternative command-and-control channels (e.g., custom web shells, C2 servers) to evade standard firewall rules that allow standard HTTP/HTTPS on ports 80/443. The traffic utilizes the 'http-alt' service, suggesting the use of a non-standard or obfuscated application layer protocol for communication.\"\n    },\n    {\n      \"technique_id\": \"T1567\",\n      \"technique_name\": \"Exfiltration Over Web Service\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The behavior of establishing short-lived TCP connections to a specific external IP on port 8080 and immediately closing them after pushing data is characteristic of exfiltrating files or command outputs via a web service endpoint. The lack of sustained sessions (mean duration <0.1s) suggests the payload is sent in discrete chunks per connection.\"\n    },\n    {\n      \"technique_id\": \"T1568\",\n      \"technique_name\": \"Single Protocol Endpoint\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The traffic targets a single, specific external IP address (205.174.165.73) on a fixed port (8080). This indicates the use of a dedicated endpoint for command-and-control or data exfiltration, rather than a distributed infrastructure.\"\n    },\n    {\n      \"technique_id\": \"T1090\",\n      \"technique_name\": \"Proxy\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"While less definitive without packet payload inspection, the use of port 8080 (often associated with proxies or reverse proxies) combined with the asymmetric data push could indicate the internal host is communicating through a proxy server to reach the final C2 destination, or the traffic itself is being proxied.\"\n    }\n  ]\n}",
+   "tokens": 1345
+  }
+ ],
+ "group_id": "g003"
+}

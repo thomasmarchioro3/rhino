@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1570",
+   "technique_name": "Exfiltration Over Alternative Protocol",
+   "tactic": "Exfiltration",
+   "reason": "The traffic utilizes TLS on a non-standard port (444) to transfer massive amounts of data (~7.3MB per flow) from the internal host to an external source, bypassing standard HTTP/HTTPS inspection and indicating exfiltration over an alternative protocol.",
+   "official_name": "Lateral Tool Transfer",
+   "official_tactics": [
+    "Lateral Movement"
+   ],
+   "official_description": "Adversaries may transfer tools or other files between systems in a compromised environment. Once brought into the victim environment (i.e., Ingress Tool Transfer) files may then be copied from one system to another to stage adversary tools or other files over the course of an operation. Adversaries may copy files between internal victim systems to support lateral movement using inherent file sharing protocols such as file sharing over SMB/Windows Admin Shares to connected network shares or with authenticated connections via Remote Desktop Protocol. Files can also be transferred using native or otherwise present tools on the victim system, such as scp, rsync, curl, sftp, and ftp. In some case",
+   "error": "tactic 'Exfiltration' is not a valid tactic for T1570; valid tactics: Lateral Movement"
+  },
+  {
+   "technique_id": "T1071",
+   "technique_name": "Application Layer Protocol",
+   "tactic": "Command and Control",
+   "reason": "The attacker is using a legitimate-looking TLS service on a non-standard port to establish a covert channel for C2 communication, masking the malicious nature of the traffic within encrypted payloads.",
+   "official_name": "Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may communicate using OSI application layer protocols to avoid detection/network filtering by blending in with existing traffic. Commands to the remote system, and often the results of those commands, will be embedded within the protocol traffic between the client and server. Adversaries may utilize many different protocols, including those used for web browsing, transferring files, electronic mail, DNS, or publishing/subscribing. For connections that occur internally within an enclave (such as those between a proxy or pivot node and other nodes), commonly used protocols are SMB, SSH, or RDP.",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The highly regular timing (exactly 120.3 seconds between flows) and persistent connections suggest an automated script or malware running with valid credentials on the internal host to poll a C2 server, maintaining persistence.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1568",
+   "technique_name": "Dynamic Resolution",
+   "tactic": "Command and Control",
+   "reason": "While not explicitly detailed in the packet headers, the use of a specific non-standard port often implies dynamic resolution or evasion techniques to avoid static firewall rules associated with standard ports.",
+   "official_name": "Dynamic Resolution",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may dynamically establish connections to command and control infrastructure to evade common detections and remediations. This may be achieved by using malware that shares a common algorithm with the infrastructure the adversary uses to receive the malware's communications. These calculations can be used to dynamically adjust parameters such as the domain name, IP address, or port number the malware uses for command and control. Adversaries may use dynamic resolution for the purpose of Fallback Channels. When contact is lost with the primary command and control server malware may employ dynamic resolution as a means to reestablishing command and control.",
+   "error": null
+  },
+  {
+   "technique_id": "T1027",
+   "technique_name": "Obfuscated Files or Information",
+   "tactic": "Defense Evasion",
+   "reason": "The use of TLS encryption combined with the extreme data asymmetry (minimal request, massive response) suggests the payload is likely obfuscated or encrypted to evade signature-based detection during transmission.",
+   "official_name": "Obfuscated Files or Information",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may attempt to make an executable or file difficult to discover or analyze by encrypting, encoding, or otherwise obfuscating its contents on the system or in transit. This is common behavior that can be used across different platforms and the network to evade defenses. Payloads may be compressed, archived, or encrypted in order to avoid detection. These payloads may be used during Initial Access or later to mitigate detection. Sometimes a user's action may be required to open and Deobfuscate/Decode Files or Information for User Execution. The user may also be required to input a password to open a password protected compressed/encrypted file that was provided by the adversary. Ad",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.51\",\n \"destination_port\": 444,\n \"service\": \"tls (non-standard port)\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"TLS service on non-standard port 444\",\n  \"High payload asymmetry: backward direction carries ~98% of total bytes\",\n  \"Forward direction contains minimal data (~1.2% of total bytes)\",\n  \"TCP flags indicate persistent connections (ACK, PSH) with occasional resets and finishes\",\n  \"No URG flag observed\"\n ],\n \"volume_features\": {\n  \"total_forward_bytes\": 88375,\n  \"total_backward_bytes\": 80103679,\n  \"mean_packets_per_flow_fwd\": 2583.0,\n  \"mean_packets_per_flow_bwd\": 1899.0,\n  \"mean_bytes_per_flow_fwd\": 8034.0,\n  \"mean_bytes_per_flow_bwd\": 7282000.0\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1202.6,\n  \"flows_per_minute\": 0.55,\n  \"inter_flow_gap_mean_seconds\": 120.3,\n  \"flow_duration_mean_seconds\": 110.7,\n  \"gap_coefficient_of_variation\": 0.0\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific internal host (192.168.10.51) on non-standard port 444, which is commonly associated with TLS services. The connection pattern exhibits extreme data asymmetry: the forward direction (source to destination) transmits negligible data (mean ~8KB per flow), while the backward direction (destination to source) carries massive payloads (mean ~7.3MB per flow). This indicates that the source is initiating connections to receive large streams of data from the destination, rather than sending data to it. The timing analysis reveals a highly regular, periodic pattern with zero coefficient of variation in inter-flow gaps (exactly 120.3 seconds between flows), suggesting an automated script or malware beaconing mechanism polling for responses at fixed intervals. Each session lasts approximately 119 seconds on average, slightly shorter than the gap, implying the connection is terminated shortly after data transfer or due to a timeout. The presence of PSH and ACK flags confirms active data transmission, while the low percentage of FIN/RST flags suggests connections are often closed abruptly or by the remote side immediately after the large payload is sent. This behavior is characteristic of a data exfiltration attempt where an attacker-controlled host (or compromised internal host) is polling a command-and-control server or a victim server to download sensitive files, or conversely, an external actor attempting to establish a reverse shell or download malware payloads in a stealthy, periodic manner.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1570\",\n      \"technique_name\": \"Exfiltration Over Alternative Protocol\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The traffic utilizes TLS on a non-standard port (444) to transfer massive amounts of data (~7.3MB per flow) from the internal host to an external source, bypassing standard HTTP/HTTPS inspection and indicating exfiltration over an alternative protocol.\"\n    },\n    {\n      \"technique_id\": \"T1071\",\n      \"technique_name\": \"Application Layer Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The attacker is using a legitimate-looking TLS service on a non-standard port to establish a covert channel for C2 communication, masking the malicious nature of the traffic within encrypted payloads.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The highly regular timing (exactly 120.3 seconds between flows) and persistent connections suggest an automated script or malware running with valid credentials on the internal host to poll a C2 server, maintaining persistence.\"\n    },\n    {\n      \"technique_id\": \"T1568\",\n      \"technique_name\": \"Dynamic Resolution\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"While not explicitly detailed in the packet headers, the use of a specific non-standard port often implies dynamic resolution or evasion techniques to avoid static firewall rules associated with standard ports.\"\n    },\n    {\n      \"technique_id\": \"T1027\",\n      \"technique_name\": \"Obfuscated Files or Information\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The use of TLS encryption combined with the extreme data asymmetry (minimal request, massive response) suggests the payload is likely obfuscated or encrypted to evade signature-based detection during transmission.\"\n    }\n  ]\n}",
+   "tokens": 1284
+  }
+ ],
+ "group_id": "g011"
+}

@@ -1,0 +1,74 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1110",
+   "technique_name": "Brute Force",
+   "tactic": "Credential Access",
+   "reason": "The traffic targets FTP port 21 with a high volume of short-lived connections (3,972 flows) from a single source to a single destination. The small payload sizes (~120-188 bytes) are consistent with standard FTP command exchanges (USER/PASS), and the rapid connection rate (65 per minute) indicates an automated attempt to guess credentials rather than legitimate file transfers.",
+   "official_name": "Brute Force",
+   "official_tactics": [
+    "Credential Access"
+   ],
+   "official_description": "Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained. Without knowledge of the password for an account or set of accounts, an adversary may systematically guess the password using a repetitive or iterative mechanism. Brute forcing passwords can take place via interaction with a service that will check the validity of those credentials or offline against previously acquired credential data, such as password hashes. Brute forcing credentials may take place at various points during a breach. For example, adversaries may attempt to brute force access to Valid Accounts within a victim environment leveraging knowledge",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The attacker is attempting to authenticate using valid or guessed account credentials. If successful, this technique allows the adversary to maintain access to the system via the established FTP session.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1076",
+   "technique_name": "Remote Services",
+   "tactic": "Command and Control",
+   "reason": "The attack utilizes the File Transfer Protocol (FTP) over TCP port 21 as a remote service channel to establish communication with the target host.",
+   "official_name": null,
+   "official_tactics": null,
+   "official_description": null,
+   "error": "technique ID 'T1076' does not exist in MITRE ATT&CK v17.1"
+  },
+  {
+   "technique_id": "T1090",
+   "technique_name": "Proxy",
+   "tactic": "Command and Control",
+   "reason": "The source IP (172.16.0.1) may represent an attacker behind a proxy or compromised internal host, though the specific evidence points more strongly to direct brute-force; however, in broader C2 contexts, such high-volume scanning often originates from pivoted or proxied infrastructure.",
+   "official_name": "Proxy",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may use a connection proxy to direct network traffic between systems or act as an intermediary for network communications to a command and control server to avoid direct connections to their infrastructure. Many tools exist that enable traffic redirection through proxies or port redirection, including HTRAN, ZXProxy, and ZXPortMap. Adversaries use these types of proxies to manage command and control communications, reduce the number of simultaneous outbound network connections, provide resiliency in the face of connection loss, or to ride over existing trusted communications paths between victims to avoid suspicion. Adversaries may chain together multiple proxies to further disgu",
+   "error": null
+  },
+  {
+   "technique_id": "T1070",
+   "technique_name": "Indicator Removal",
+   "tactic": "Defense Evasion",
+   "reason": "The frequent use of RST flags (99.5%) and short flow durations suggests the attacker may be attempting to evade detection by quickly terminating connections or resetting sessions before logging mechanisms fully capture the activity.",
+   "official_name": "Indicator Removal",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses. Various artifacts may be created by an adversary or something that can be attributed to an adversary’s actions. Typically these artifacts are used as defensive indicators related to monitored events, such as strings from downloaded files, logs that are generated from user actions, and other data analyzed by defenders. Location, format, and type of artifact (such as command or login history) are often specific to each platform. Removal of these indicators may interfere with event collection, reporting, or other processes used to detect intrusion activity. This may compr",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 21,\n \"service\": \"ftp\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"High volume of distinct source ports (3972) indicating a connection flood or scan.\",\n  \"TCP flags show 100% SYN and PSH, 99.5% RST, and 99.7% FIN, suggesting connections are actively opened, data pushed, and then abruptly terminated or reset.\",\n  \"Payload sizes are small (mean ~120-188 bytes), consistent with control commands or very small file transfers rather than bulk data movement.\",\n  \"No flows without response and no flows without payload indicate bidirectional communication occurred for every connection.\"\n ],\n \"volume_features\": {\n  \"total_flows\": 3972,\n  \"total_bytes_forward\": 476574,\n  \"total_bytes_backward\": 745336,\n  \"flows_per_minute\": 65.23\n },\n \"timing_features\": {\n  \"active_span_seconds\": 3653.5,\n  \"mean_inter_flow_gap_s\": 0.92,\n  \"median_inter_flow_gap_s\": 0.2075,\n  \"mean_flow_duration_s\": 9.018,\n  \"max_flow_duration_s\": 10.78\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific FTP service port (21) on a destination host (192.168.10.50). The behavior is characterized by a high volume of short-lived connections, with 3,972 distinct flows established over approximately one hour. Each connection utilizes a unique source port from the initiator, resulting in a rapid succession of new sessions (approx. 65 per minute) with very low latency between flow starts (median gap of ~0.2 seconds). The session durations are consistently short (mean ~9 seconds), and the reverse direction contains slightly more data than the forward direction, suggesting the destination is responding to commands or small file requests. The TCP flag distribution indicates that every connection initiates a handshake (SYN), pushes data (PSH), and frequently terminates with resets (RST) or finishes (FIN). Given the high rate of new connections from a single source to a single destination on port 21, this pattern most plausibly reflects an automated FTP brute-force attack attempting to guess credentials, or a credential stuffing operation where the attacker rapidly cycles through login attempts. The small payload sizes align with standard FTP command exchanges (e.g., USER, PASS) rather than large file transfers.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1110\",\n      \"technique_name\": \"Brute Force\",\n      \"tactic\": \"Credential Access\",\n      \"reason\": \"The traffic targets FTP port 21 with a high volume of short-lived connections (3,972 flows) from a single source to a single destination. The small payload sizes (~120-188 bytes) are consistent with standard FTP command exchanges (USER/PASS), and the rapid connection rate (65 per minute) indicates an automated attempt to guess credentials rather than legitimate file transfers.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The attacker is attempting to authenticate using valid or guessed account credentials. If successful, this technique allows the adversary to maintain access to the system via the established FTP session.\"\n    },\n    {\n      \"technique_id\": \"T1076\",\n      \"technique_name\": \"Remote Services\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The attack utilizes the File Transfer Protocol (FTP) over TCP port 21 as a remote service channel to establish communication with the target host.\"\n    },\n    {\n      \"technique_id\": \"T1090\",\n      \"technique_name\": \"Proxy\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The source IP (172.16.0.1) may represent an attacker behind a proxy or compromised internal host, though the specific evidence points more strongly to direct brute-force; however, in broader C2 contexts, such high-volume scanning often originates from pivoted or proxied infrastructure.\"\n    },\n    {\n      \"technique_id\": \"T1070\",\n      \"technique_name\": \"Indicator Removal\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The frequent use of RST flags (99.5%) and short flow durations suggests the attacker may be attempting to evade detection by quickly terminating connections or resetting sessions before logging mechanisms fully capture the activity.\"\n    }\n  ]\n}",
+   "tokens": 1273
+  }
+ ],
+ "group_id": "g010"
+}

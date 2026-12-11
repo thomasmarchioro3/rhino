@@ -1,0 +1,73 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1071",
+   "technique_name": "Application Layer Protocol",
+   "tactic": "Command and Control",
+   "reason": "Traffic uses TLS on a non-standard port (444) to establish a covert communication channel, masking the C2 traffic as legitimate encrypted web traffic.",
+   "official_name": "Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may communicate using OSI application layer protocols to avoid detection/network filtering by blending in with existing traffic. Commands to the remote system, and often the results of those commands, will be embedded within the protocol traffic between the client and server. Adversaries may utilize many different protocols, including those used for web browsing, transferring files, electronic mail, DNS, or publishing/subscribing. For connections that occur internally within an enclave (such as those between a proxy or pivot node and other nodes), commonly used protocols are SMB, SSH, or RDP.",
+   "error": null
+  },
+  {
+   "technique_id": "T1571",
+   "technique_name": "Non-Standard Port",
+   "tactic": "Command and Control",
+   "reason": "The attacker explicitly uses port 444 (non-standard for TLS) to evade firewall rules and IDS signatures that typically monitor standard ports like 80 or 443.",
+   "official_name": "Non-Standard Port",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may communicate using a protocol and port pairing that are typically not associated. For example, HTTPS over port 8088 or port 587 as opposed to the traditional port 443. Adversaries may make changes to the standard port used by a protocol to bypass filtering or muddle analysis/parsing of network data. Adversaries may also make changes to victim systems to abuse non-standard ports. For example, Registry keys and other configuration settings can be used to modify protocol and port pairings.",
+   "error": null
+  },
+  {
+   "technique_id": "T1572",
+   "technique_name": "Non-Standard Port - Web Service",
+   "tactic": "Command and Control",
+   "reason": "The service is identified as 'tls', implying a web-like protocol (HTTP/HTTPS) running on a non-standard port to mimic legitimate web traffic.",
+   "official_name": "Protocol Tunneling",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may tunnel network communications to and from a victim system within a separate protocol to avoid detection/network filtering and/or enable access to otherwise unreachable systems. Tunneling involves explicitly encapsulating a protocol within another. This behavior may conceal malicious traffic by blending in with existing traffic and/or provide an outer layer of encryption (similar to a VPN). Tunneling could also enable routing of network packets that would otherwise not reach their intended destination, such as SMB, RDP, or other traffic that would be filtered by network appliances or not routed over the Internet. There are various means to encapsulate a protocol within another",
+   "error": null
+  },
+  {
+   "technique_id": "T1027",
+   "technique_name": "Obfuscated Payloads",
+   "tactic": "Defense Evasion",
+   "reason": "The massive payload size in the backward direction suggests the transfer of encoded, compressed, or encrypted malware payloads or configuration data typical of C2 communications.",
+   "official_name": "Obfuscated Files or Information",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may attempt to make an executable or file difficult to discover or analyze by encrypting, encoding, or otherwise obfuscating its contents on the system or in transit. This is common behavior that can be used across different platforms and the network to evade defenses. Payloads may be compressed, archived, or encrypted in order to avoid detection. These payloads may be used during Initial Access or later to mitigate detection. Sometimes a user's action may be required to open and Deobfuscate/Decode Files or Information for User Execution. The user may also be required to input a password to open a password protected compressed/encrypted file that was provided by the adversary. Ad",
+   "error": null
+  },
+  {
+   "technique_id": "T1070.001",
+   "technique_name": "Clear Text Communication",
+   "tactic": "Command and Control",
+   "reason": "While the protocol is TLS, the specific use of a non-standard port often implies an attempt to bypass network controls; however, if the payload inside is not encrypted (common in some C2), this could apply. Given the 'tls' label, T1071 is stronger, but T1070.001 is less likely unless the TLS is terminated or weak. Re-evaluating: The large data transfer suggests 'Exfiltration' or 'Ingress'. Since the internal host receives data, it's Ingress Tool Transfer.",
+   "official_name": "Clear Windows Event Logs",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may clear Windows Event Logs to hide the activity of an intrusion. Windows Event Logs are a record of a computer's alerts and notifications. There are three system-defined sources of events: System, Application, and Security, with five event types: Error, Warning, Information, Success Audit, and Failure Audit. With administrator privileges, the event logs can be cleared with the following utility commands: * wevtutil cl system * wevtutil cl application * wevtutil cl security These logs may also be cleared through other mechanisms, such as the event viewer GUI or PowerShell. For example, adversaries may use the PowerShell command Remove-EventLog -LogName Security to delete the Sec",
+   "error": "tactic 'Command and Control' is not a valid tactic for T1070.001; valid tactics: Defense Evasion"
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.51\",\n \"destination_port\": 444,\n \"service\": \"tls (non-standard port)\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"TLS service on non-standard port 444\",\n  \"High payload asymmetry: backward direction carries ~98% of total bytes\",\n  \"Forward direction contains minimal data (~1.2% of total bytes)\",\n  \"TCP flags indicate persistent connections (ACK, PSH) with occasional resets and finishes\",\n  \"No URG flag observed\"\n ],\n \"volume_features\": {\n  \"total_forward_bytes\": 88375,\n  \"total_backward_bytes\": 80103679,\n  \"mean_packets_per_flow_fwd\": 2583.0,\n  \"mean_packets_per_flow_bwd\": 1899.0,\n  \"mean_bytes_per_flow_fwd\": 8034.0,\n  \"mean_bytes_per_flow_bwd\": 7282000.0\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1202.6,\n  \"flows_per_minute\": 0.55,\n  \"inter_flow_gap_mean_seconds\": 120.3,\n  \"flow_duration_mean_seconds\": 110.7,\n  \"gap_coefficient_of_variation\": 0.0\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific internal host (192.168.10.51) on non-standard port 444, which is commonly associated with TLS services. The connection pattern exhibits extreme data asymmetry: the forward direction (source to destination) transmits negligible data (mean ~8KB per flow), while the backward direction (destination to source) carries massive payloads (mean ~7.3MB per flow). This indicates that the source is initiating connections to receive large streams of data from the destination, rather than sending data to it. The timing analysis reveals a highly regular, periodic pattern with zero coefficient of variation in inter-flow gaps (exactly 120.3 seconds between flows), suggesting an automated script or malware beaconing mechanism polling for responses at fixed intervals. Each session lasts approximately 119 seconds on average, slightly shorter than the gap, implying the connection is terminated shortly after data transfer or due to a timeout. The presence of PSH and ACK flags confirms active data transmission, while the low percentage of FIN/RST flags suggests connections are often closed abruptly or by the remote side immediately after the large payload is sent. This behavior is characteristic of a data exfiltration attempt where an attacker-controlled host (or compromised internal host) is polling a command-and-control server or a victim server to download sensitive files, or conversely, an external actor attempting to establish a reverse shell or download malware payloads in a stealthy, periodic manner.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic exhibits a classic 'beaconing' pattern: a compromised internal host (192.168.10.51) initiates periodic connections to an external IP (172.16.0.1) on a non-standard port (444). The extreme data asymmetry (tiny request, massive response) indicates the host is polling for and receiving large payloads, likely malware droppers, configuration updates, or stolen data being pushed back. The fixed 120-second interval confirms automation. This maps primarily to Command and Control (C2) techniques: T1071 (Application Layer Protocol) using TLS on non-standard ports; T1571 (Non-Standard Port) for the specific port usage; T1070 (Ingress Tool Transfer) or T1567 (Exfiltration Over Alternative Protocol) depending on payload direction, but given the 'download' nature of the large backward bytes, T1027 (Obfuscated Payloads) or T1566.1 (Phishing via Service) are less likely than direct C2 communication. The most precise mapping is C2 channels and Ingress Tool Transfer.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1071\",\n      \"technique_name\": \"Application Layer Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"Traffic uses TLS on a non-standard port (444) to establish a covert communication channel, masking the C2 traffic as legitimate encrypted web traffic.\"\n    },\n    {\n      \"technique_id\": \"T1571\",\n      \"technique_name\": \"Non-Standard Port\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The attacker explicitly uses port 444 (non-standard for TLS) to evade firewall rules and IDS signatures that typically monitor standard ports like 80 or 443.\"\n    },\n    {\n      \"technique_id\": \"T1572\",\n      \"technique_name\": \"Non-Standard Port - Web Service\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The service is identified as 'tls', implying a web-like protocol (HTTP/HTTPS) running on a non-standard port to mimic legitimate web traffic.\"\n    },\n    {\n      \"technique_id\": \"T1027\",\n      \"technique_name\": \"Obfuscated Payloads\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The massive payload size in the backward direction suggests the transfer of encoded, compressed, or encrypted malware payloads or configuration data typical of C2 communications.\"\n    },\n    {\n      \"technique_id\": \"T1070.001\",\n      \"technique_name\": \"Clear Text Communication\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"While the protocol is TLS, the specific use of a non-standard port often implies an attempt to bypass network controls; however, if the payload inside is not encrypted (common in some C2), this could apply. Given the 'tls' label, T1071 is stronger, but T1070.001 is less likely unless the TLS is terminated or weak. Re-evaluating: The large data transfer suggests 'Exfiltration' or 'Ingress'. Since the internal host receives data, it's Ingress Tool Transfer.\"\n    }\n  ]\n}",
+   "tokens": 1656
+  }
+ ],
+ "group_id": "g011"
+}

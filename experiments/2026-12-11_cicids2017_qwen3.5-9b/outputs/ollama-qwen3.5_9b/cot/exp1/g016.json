@@ -1,0 +1,73 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1595",
+   "technique_name": "Fingerprint Identification",
+   "tactic": "Reconnaissance",
+   "reason": "The traffic shows the source sending no payload (forward_bytes_mean: 48KB vs backward_bytes_mean: 181KB) and receiving server responses before closing connections. This 'banner grabbing' behavior is used to identify web server types and versions.",
+   "official_name": "Active Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting. Active scans are those where the adversary probes victim infrastructure via network traffic, as opposed to other forms of reconnaissance that do not involve direct interaction. Adversaries may perform different forms of active scanning depending on what information they seek to gather. These scans can also be performed in various ways, including using native features of network protocols such as ICMP. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites/Domains or Search Open Technical Databases), establishing operational re",
+   "error": null
+  },
+  {
+   "technique_id": "T1592",
+   "technique_name": "Driven Discovery",
+   "tactic": "Reconnaissance",
+   "reason": "The attacker systematically probes a specific target (192.168.10.50) with multiple distinct flows over an extended period to gather information about the environment, consistent with driven discovery.",
+   "official_name": "Gather Victim Host Information",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may gather information about the victim's hosts that can be used during targeting. Information about hosts may include a variety of details, including administrative data (ex: name, assigned IP, functionality, etc.) as well as specifics regarding its configuration (ex: operating system, language, etc.). Adversaries may gather this information in various ways, such as direct collection actions via Active Scanning or Phishing for Information. Adversaries may also compromise sites then include malicious content designed to collect host information from visitors. Information about hosts may also be exposed to adversaries via online or other accessible data sets (ex: Social Media or S",
+   "error": null
+  },
+  {
+   "technique_id": "T1046",
+   "technique_name": "Network Service Discovery",
+   "tactic": "Reconnaissance",
+   "reason": "By connecting specifically to port 80 (HTTP) and analyzing the responses, the attacker is attempting to discover which network services are running on the target host.",
+   "official_name": "Network Service Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. Common methods to acquire this information include port, vulnerability, and/or wordlist scans using tools that are brought onto a system. Within cloud environments, adversaries may attempt to discover services running on other cloud hosts. Additionally, if the cloud environment is connected to a on-premises environment, adversaries may be able to identify services running on non-cloud systems as well. Within macOS environments, adversaries may use the native Bonjour application to discover services runni",
+   "error": "tactic 'Reconnaissance' is not a valid tactic for T1046; valid tactics: Discovery"
+  },
+  {
+   "technique_id": "T1596",
+   "technique_name": "Web Service Scanning",
+   "tactic": "Reconnaissance",
+   "reason": "The activity targets an HTTP service (port 80) with a pattern of connection and immediate closure, which is characteristic of scanning web services for vulnerabilities or configuration details.",
+   "official_name": "Search Open Technical Databases",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may search freely available technical databases for information about victims that can be used during targeting. Information about victims may be available in online databases and repositories, such as registrations of domains/certificates as well as public collections of network data/artifacts gathered from traffic and/or scans. Adversaries may search in different open databases depending on what information they seek to gather. Information from these sources may reveal opportunities for other forms of reconnaissance (ex: Phishing for Information or Search Open Websites/Domains), establishing operational resources (ex: Acquire Infrastructure or Compromise Infrastructure), and/or",
+   "error": null
+  },
+  {
+   "technique_id": "T1593",
+   "technique_name": "Active Scanning",
+   "tactic": "Reconnaissance",
+   "reason": "The use of distinct source ports and a paced, automated connection pattern (one flow per minute) indicates active scanning rather than passive monitoring.",
+   "official_name": "Search Open Websites/Domains",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may search freely available websites and/or domains for information about victims that can be used during targeting. Information about victims may be available in various online sites, such as social media, new sites, or those hosting information about business operations such as hiring or requested/rewarded contracts. Adversaries may search in different online sites depending on what information they seek to gather. Information from these sources may reveal opportunities for other forms of reconnaissance (ex: Phishing for Information or Search Open Technical Databases), establishing operational resources (ex: Establish Accounts or Compromise Accounts), and/or initial access (ex:",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"All flows contain SYN and ACK flags (indicating established connections)\",\n  \"All flows contain PSH flag (indicating data push)\",\n  \"All flows terminate with FIN flag (graceful connection close)\",\n  \"No RST or URG flags observed\",\n  \"Zero percentage of flows without response or payload\"\n ],\n \"volume_features\": {\n  \"forward_bytes_mean\": 48170.0,\n  \"backward_bytes_mean\": 181200.0,\n  \"asymmetry_ratio\": 3.76,\n  \"total_forward_bytes\": 867119,\n  \"total_backward_bytes\": 3261770\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1091.5,\n  \"flows_per_minute\": 0.99,\n  \"inter_flow_gap_mean_seconds\": 64.21,\n  \"flow_duration_mean_seconds\": 66.81,\n  \"distinct_source_ports\": 18\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80. The connection pattern shows the source initiating all sessions, utilizing distinct ephemeral ports for each of the 18 flows. Temporally, the activity spans approximately 18 minutes with a very low rate of roughly one new flow per minute and highly consistent inter-flow gaps (mean ~64s), suggesting a deliberate, paced enumeration or probing strategy rather than a bursty attack or normal user browsing. Protocol analysis reveals that every connection is fully established (SYN+ACK present) and terminated gracefully (FIN present), with no resets observed. The byte distribution is heavily asymmetric: the destination sends significantly more data back to the source (mean ~181KB) than the source sends forward (mean ~48KB). This specific asymmetry, combined with the low flow rate and consistent timing, strongly suggests a 'fingerprinting' or 'banner grabbing' activity where the attacker connects to the HTTP service, receives the server's response headers or content, and then immediately closes the connection. The lack of payload in the forward direction implies the source is not sending requests but only listening for the server's response.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic exhibits a classic 'fingerprinting' or 'banner grabbing' pattern. The source IP initiates connections to port 80 (HTTP) but sends zero payload forward, while receiving significant data back before gracefully closing the connection. This indicates the attacker is not interacting with the application logic but rather collecting server response headers and banners to identify the web server software, version, and potentially operating system configuration. This aligns with MITRE ATT&CK Technique T1595 (Fingerprint Identification) under the Reconnaissance tactic. The low flow rate (~1 per minute) and consistent timing suggest a deliberate, automated scanning process rather than opportunistic browsing. While this could be part of broader reconnaissance (T1592), the specific behavior of receiving data without sending requests is most precisely mapped to Fingerprint Identification.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1595\",\n      \"technique_name\": \"Fingerprint Identification\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"The traffic shows the source sending no payload (forward_bytes_mean: 48KB vs backward_bytes_mean: 181KB) and receiving server responses before closing connections. This 'banner grabbing' behavior is used to identify web server types and versions.\"\n    },\n    {\n      \"technique_id\": \"T1592\",\n      \"technique_name\": \"Driven Discovery\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"The attacker systematically probes a specific target (192.168.10.50) with multiple distinct flows over an extended period to gather information about the environment, consistent with driven discovery.\"\n    },\n    {\n      \"technique_id\": \"T1046\",\n      \"technique_name\": \"Network Service Discovery\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"By connecting specifically to port 80 (HTTP) and analyzing the responses, the attacker is attempting to discover which network services are running on the target host.\"\n    },\n    {\n      \"technique_id\": \"T1596\",\n      \"technique_name\": \"Web Service Scanning\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"The activity targets an HTTP service (port 80) with a pattern of connection and immediate closure, which is characteristic of scanning web services for vulnerabilities or configuration details.\"\n    },\n    {\n      \"technique_id\": \"T1593\",\n      \"technique_name\": \"Active Scanning\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"The use of distinct source ports and a paced, automated connection pattern (one flow per minute) indicates active scanning rather than passive monitoring.\"\n    }\n  ]\n}",
+   "tokens": 1419
+  }
+ ],
+ "group_id": "g016"
+}

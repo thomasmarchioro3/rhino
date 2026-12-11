@@ -1,0 +1,41 @@
+{
+ "behavior": {
+  "attributes": {
+   "source": "192.168.10.8",
+   "destination": "205.174.165.73",
+   "destination_port": 8080,
+   "service": "http-alt",
+   "protocol": "TCP",
+   "key_protocol_features": [
+    "All flows contain SYN and ACK flags (connection establishment)",
+    "All flows contain PSH flag (data push)",
+    "All flows terminate with FIN flag (graceful close)",
+    "No RST flags observed",
+    "No URG flags observed"
+   ],
+   "volume_features": {
+    "forward_bytes_mean": 4362.0,
+    "backward_bytes_mean": 128.7,
+    "asymmetry_ratio": 33.9,
+    "max_forward_bytes": 134300.0,
+    "max_backward_bytes": 139.0
+   },
+   "timing_features": {
+    "total_duration_seconds": 1551.9,
+    "mean_inter_flow_gap_seconds": 13.38,
+    "median_inter_flow_gap_seconds": 10.08,
+    "flows_per_minute": 4.52,
+    "mean_flow_duration_seconds": 0.0972
+   }
+  },
+  "description": "The traffic originates from an internal host (192.168.10.8) targeting a specific external IP (205.174.165.73) on port 8080. The connection pattern is highly asymmetric: the initiator sends significantly more data (mean ~4.3 KB) than it receives (mean ~129 B), with a maximum payload of 134 KB in one direction versus 139 B in the reverse. This suggests the internal host is actively pushing data to the external server, which responds minimally. The temporal behavior shows a steady stream of short-lived connections (mean duration <0.1s) with an average gap of ~13 seconds between flows, indicating a probing or enumeration activity rather than a sustained session. Crucially, every single flow includes both SYN and FIN flags, implying that each connection is established and then immediately closed after the data transfer, without any reset (RST). This 'connect-and-push' pattern, combined with the high volume of distinct source ports used to reach the same destination, is characteristic of a host attempting to exfiltrate data or perform a specific payload delivery to an external command-and-control server or data sink, resetting connections immediately after transmission."
+ },
+ "trace": [
+  {
+   "stage": "abstraction",
+   "prompt": "Below is a compressed summary of a group of network flows that an upstream NIDS has\nflagged as malicious. The flows share the same source IP, destination IP, destination port and\ntransport protocol (or, for a scanning source, the same source IP).\n\nFlow summary:\n{\n \"src_ip\": \"192.168.10.8\",\n \"dst_ip\": \"205.174.165.73\",\n \"dst_port\": 8080,\n \"protocol\": \"TCP\",\n \"service\": \"http-alt\",\n \"num_flows\": 117,\n \"distinct_src_ports\": 117,\n \"first_seen\": \"13:36:10\",\n \"last_seen\": \"14:02:02\",\n \"active_span_s\": 1551.9,\n \"flows_per_minute\": 4.52,\n \"inter_flow_gap_s\": {\n  \"mean\": 13.38,\n  \"median\": 10.08,\n  \"p95\": 74.31,\n  \"max\": 76.11,\n  \"cv\": 1.33\n },\n \"flow_duration_s\": {\n  \"mean\": 0.0972,\n  \"median\": 0.08209,\n  \"p95\": 0.2217,\n  \"max\": 0.2856\n },\n \"fwd_packets_per_flow\": {\n  \"mean\": 6.068,\n  \"median\": 5.0,\n  \"p95\": 8.8,\n  \"max\": 34.0\n },\n \"bwd_packets_per_flow\": {\n  \"mean\": 5.547,\n  \"median\": 4.0,\n  \"p95\": 8.8,\n  \"max\": 52.0\n },\n \"fwd_bytes_per_flow\": {\n  \"mean\": 4362.0,\n  \"median\": 198.0,\n  \"p95\": 12320.0,\n  \"max\": 134300.0\n },\n \"bwd_bytes_per_flow\": {\n  \"mean\": 128.7,\n  \"median\": 128.0,\n  \"p95\": 135.8,\n  \"max\": 139.0\n },\n \"total_fwd_bytes\": 510297,\n \"total_bwd_bytes\": 15058,\n \"flows_without_response_pct\": 0.0,\n \"flows_without_payload_pct\": 0.0,\n \"tcp_flags_pct_of_flows\": {\n  \"FIN\": 100.0,\n  \"SYN\": 100.0,\n  \"RST\": 0.0,\n  \"PSH\": 100.0,\n  \"ACK\": 100.0,\n  \"URG\": 0.0\n },\n \"sampled_flow_shapes\": {\n  \"sample_size\": 53,\n  \"most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share\": {\n   \"(5, 4, 198, 128)\": \"83%\",\n   \"(6, 5, 198, 139)\": \"6%\",\n   \"(5, 4, 1160, 128)\": \"2%\",\n   \"(5, 4, 1069, 128)\": \"2%\",\n   \"(6, 5, 198, 131)\": \"2%\"\n  }\n }\n}\n\nField notes: \"fwd\" is the direction from the source (the connection initiator) to the\ndestination, \"bwd\" the reverse direction. Durations and gaps are in seconds. \"*_per_flow\" fields are\nstatistics over the flows of the group. \"tcp_flags_pct_of_flows\" is the share of flows in which each\nflag was seen. \"sampled_flow_shapes\" lists the most common per-flow packet/byte patterns in a random\nsample of the group. \"scan_context\", if present, describes a source that contacted many destinations;\nits most repetitive probe flows were filtered out before summarizing.\n\nAnalyze the summary from a network-security perspective and produce two outputs:\n1. \"attributes\": a structured enumeration of the key attributes: source, destination, destination\n   port and service, protocol, and lists of the key protocol features and of the volume and timing\n   features.\n2. \"description\": a free-form behavioral description. Cover traffic directionality (who initiates,\n   who answers, asymmetries between the two directions), temporal patterns (rate, burstiness,\n   periodicity, session lengths), and protocol-specific semantics (what the packet and byte patterns\n   and TCP flags imply about the application-layer exchange). Explain what activity this behavior\n   most plausibly reflects.\n\nDescribe only what the evidence supports. Do not cite MITRE ATT&CK identifiers.\nReturn JSON: {\"attributes\": {...}, \"description\": \"...\"}",
+   "response": "{\n  \"attributes\": {\n    \"source\": \"192.168.10.8\",\n    \"destination\": \"205.174.165.73\",\n    \"destination_port\": 8080,\n    \"service\": \"http-alt\",\n    \"protocol\": \"TCP\",\n    \"key_protocol_features\": [\n      \"All flows contain SYN and ACK flags (connection establishment)\",\n      \"All flows contain PSH flag (data push)\",\n      \"All flows terminate with FIN flag (graceful close)\",\n      \"No RST flags observed\",\n      \"No URG flags observed\"\n    ],\n    \"volume_features\": {\n      \"forward_bytes_mean\": 4362.0,\n      \"backward_bytes_mean\": 128.7,\n      \"asymmetry_ratio\": 33.9,\n      \"max_forward_bytes\": 134300.0,\n      \"max_backward_bytes\": 139.0\n    },\n    \"timing_features\": {\n      \"total_duration_seconds\": 1551.9,\n      \"mean_inter_flow_gap_seconds\": 13.38,\n      \"median_inter_flow_gap_seconds\": 10.08,\n      \"flows_per_minute\": 4.52,\n      \"mean_flow_duration_seconds\": 0.0972\n    }\n  },\n  \"description\": \"The traffic originates from an internal host (192.168.10.8) targeting a specific external IP (205.174.165.73) on port 8080. The connection pattern is highly asymmetric: the initiator sends significantly more data (mean ~4.3 KB) than it receives (mean ~129 B), with a maximum payload of 134 KB in one direction versus 139 B in the reverse. This suggests the internal host is actively pushing data to the external server, which responds minimally. The temporal behavior shows a steady stream of short-lived connections (mean duration <0.1s) with an average gap of ~13 seconds between flows, indicating a probing or enumeration activity rather than a sustained session. Crucially, every single flow includes both SYN and FIN flags, implying that each connection is established and then immediately closed after the data transfer, without any reset (RST). This 'connect-and-push' pattern, combined with the high volume of distinct source ports used to reach the same destination, is characteristic of a host attempting to exfiltrate data or perform a specific payload delivery to an external command-and-control server or data sink, resetting connections immediately after transmission.\"\n}",
+   "tokens": 1827
+  }
+ ]
+}

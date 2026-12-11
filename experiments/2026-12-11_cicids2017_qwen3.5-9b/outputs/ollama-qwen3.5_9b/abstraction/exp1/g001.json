@@ -1,0 +1,42 @@
+{
+ "behavior": {
+  "attributes": {
+   "source": "192.168.10.15",
+   "destination": "205.174.165.73",
+   "destination_port": 8080,
+   "service": "http-alt",
+   "protocol": "TCP",
+   "key_protocol_features": [
+    "All flows contain SYN, ACK, FIN, and PSH flags.",
+    "No RST (reset) flags observed.",
+    "No URG flags observed.",
+    "Forward direction carries significantly more data than backward direction."
+   ],
+   "volume_features": {
+    "total_flows": 220,
+    "total_forward_bytes": 1312504,
+    "total_backward_bytes": 28292,
+    "forward_bytes_per_flow_mean": 5966.0,
+    "backward_bytes_per_flow_mean": 128.6,
+    "max_forward_bytes_per_flow": 207900.0,
+    "max_backward_bytes_per_flow": 139.0
+   },
+   "timing_features": {
+    "active_span_seconds": 3303.5,
+    "flows_per_minute": 4.0,
+    "inter_flow_gap_mean_seconds": 15.08,
+    "flow_duration_mean_seconds": 0.09625,
+    "flows_without_response_pct": 0.0
+   }
+  },
+  "description": "Traffic originates from an internal host (192.168.10.15) to an external destination (205.174.165.73) on port 8080. The connection pattern is highly asymmetric: the initiator sends large payloads in the forward direction (mean ~5.9 KB per flow, max ~208 KB), while the response from the destination is minimal (mean ~128 B per flow). Every flow includes a FIN flag, indicating that each session was explicitly closed by the initiator after sending data, and no RST flags were observed, suggesting connections were not abruptly terminated. The temporal pattern shows a low rate of approximately 4 flows per minute with an average gap of 15 seconds between flows, but with high variability (coefficient of variation 1.28) and bursts up to nearly 100 seconds apart. The flow durations are extremely short (mean < 0.1s), consistent with small data transfers followed immediately by a FIN. This behavior—initiating many short-lived connections to send substantial data without receiving significant responses, then closing the connection—is characteristic of a data exfiltration attempt or a 'slowloris'-style resource exhaustion attack where the attacker pushes data out and drops the connection before the server can respond or enforce rate limits."
+ },
+ "trace": [
+  {
+   "stage": "abstraction",
+   "prompt": "Below is a compressed summary of a group of network flows that an upstream NIDS has\nflagged as malicious. The flows share the same source IP, destination IP, destination port and\ntransport protocol (or, for a scanning source, the same source IP).\n\nFlow summary:\n{\n \"src_ip\": \"192.168.10.15\",\n \"dst_ip\": \"205.174.165.73\",\n \"dst_port\": 8080,\n \"protocol\": \"TCP\",\n \"service\": \"http-alt\",\n \"num_flows\": 220,\n \"distinct_src_ports\": 220,\n \"first_seen\": \"13:06:54\",\n \"last_seen\": \"14:01:58\",\n \"active_span_s\": 3303.5,\n \"flows_per_minute\": 4.0,\n \"inter_flow_gap_s\": {\n  \"mean\": 15.08,\n  \"median\": 10.06,\n  \"p95\": 75.8,\n  \"max\": 97.94,\n  \"cv\": 1.28\n },\n \"flow_duration_s\": {\n  \"mean\": 0.09625,\n  \"median\": 0.07489,\n  \"p95\": 0.2109,\n  \"max\": 0.7161\n },\n \"fwd_packets_per_flow\": {\n  \"mean\": 6.127,\n  \"median\": 5.0,\n  \"p95\": 6.0,\n  \"max\": 38.0\n },\n \"bwd_packets_per_flow\": {\n  \"mean\": 6.259,\n  \"median\": 4.0,\n  \"p95\": 5.0,\n  \"max\": 82.0\n },\n \"fwd_bytes_per_flow\": {\n  \"mean\": 5966.0,\n  \"median\": 195.0,\n  \"p95\": 1161.0,\n  \"max\": 207900.0\n },\n \"bwd_bytes_per_flow\": {\n  \"mean\": 128.6,\n  \"median\": 128.0,\n  \"p95\": 131.2,\n  \"max\": 139.0\n },\n \"total_fwd_bytes\": 1312504,\n \"total_bwd_bytes\": 28292,\n \"flows_without_response_pct\": 0.0,\n \"flows_without_payload_pct\": 0.0,\n \"tcp_flags_pct_of_flows\": {\n  \"FIN\": 100.0,\n  \"SYN\": 100.0,\n  \"RST\": 0.0,\n  \"PSH\": 100.0,\n  \"ACK\": 100.0,\n  \"URG\": 0.0\n },\n \"sampled_flow_shapes\": {\n  \"sample_size\": 68,\n  \"most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share\": {\n   \"(5, 4, 195, 128)\": \"84%\",\n   \"(6, 5, 195, 139)\": \"6%\",\n   \"(5, 4, 1041, 128)\": \"1%\",\n   \"(6, 5, 195, 131)\": \"1%\",\n   \"(6, 5, 195, 135)\": \"1%\"\n  }\n }\n}\n\nField notes: \"fwd\" is the direction from the source (the connection initiator) to the\ndestination, \"bwd\" the reverse direction. Durations and gaps are in seconds. \"*_per_flow\" fields are\nstatistics over the flows of the group. \"tcp_flags_pct_of_flows\" is the share of flows in which each\nflag was seen. \"sampled_flow_shapes\" lists the most common per-flow packet/byte patterns in a random\nsample of the group. \"scan_context\", if present, describes a source that contacted many destinations;\nits most repetitive probe flows were filtered out before summarizing.\n\nAnalyze the summary from a network-security perspective and produce two outputs:\n1. \"attributes\": a structured enumeration of the key attributes: source, destination, destination\n   port and service, protocol, and lists of the key protocol features and of the volume and timing\n   features.\n2. \"description\": a free-form behavioral description. Cover traffic directionality (who initiates,\n   who answers, asymmetries between the two directions), temporal patterns (rate, burstiness,\n   periodicity, session lengths), and protocol-specific semantics (what the packet and byte patterns\n   and TCP flags imply about the application-layer exchange). Explain what activity this behavior\n   most plausibly reflects.\n\nDescribe only what the evidence supports. Do not cite MITRE ATT&CK identifiers.\nReturn JSON: {\"attributes\": {...}, \"description\": \"...\"}",
+   "response": "{\n  \"attributes\": {\n    \"source\": \"192.168.10.15\",\n    \"destination\": \"205.174.165.73\",\n    \"destination_port\": 8080,\n    \"service\": \"http-alt\",\n    \"protocol\": \"TCP\",\n    \"key_protocol_features\": [\n      \"All flows contain SYN, ACK, FIN, and PSH flags.\",\n      \"No RST (reset) flags observed.\",\n      \"No URG flags observed.\",\n      \"Forward direction carries significantly more data than backward direction.\"\n    ],\n    \"volume_features\": {\n      \"total_flows\": 220,\n      \"total_forward_bytes\": 1312504,\n      \"total_backward_bytes\": 28292,\n      \"forward_bytes_per_flow_mean\": 5966.0,\n      \"backward_bytes_per_flow_mean\": 128.6,\n      \"max_forward_bytes_per_flow\": 207900.0,\n      \"max_backward_bytes_per_flow\": 139.0\n    },\n    \"timing_features\": {\n      \"active_span_seconds\": 3303.5,\n      \"flows_per_minute\": 4.0,\n      \"inter_flow_gap_mean_seconds\": 15.08,\n      \"flow_duration_mean_seconds\": 0.09625,\n      \"flows_without_response_pct\": 0.0\n    }\n  },\n  \"description\": \"Traffic originates from an internal host (192.168.10.15) to an external destination (205.174.165.73) on port 8080. The connection pattern is highly asymmetric: the initiator sends large payloads in the forward direction (mean ~5.9 KB per flow, max ~208 KB), while the response from the destination is minimal (mean ~128 B per flow). Every flow includes a FIN flag, indicating that each session was explicitly closed by the initiator after sending data, and no RST flags were observed, suggesting connections were not abruptly terminated. The temporal pattern shows a low rate of approximately 4 flows per minute with an average gap of 15 seconds between flows, but with high variability (coefficient of variation 1.28) and bursts up to nearly 100 seconds apart. The flow durations are extremely short (mean < 0.1s), consistent with small data transfers followed immediately by a FIN. This behavior—initiating many short-lived connections to send substantial data without receiving significant responses, then closing the connection—is characteristic of a data exfiltration attempt or a 'slowloris'-style resource exhaustion attack where the attacker pushes data out and drops the connection before the server can respond or enforce rate limits.\"\n}",
+   "tokens": 1867
+  }
+ ]
+}

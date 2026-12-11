@@ -1,0 +1,43 @@
+{
+ "behavior": {
+  "attributes": {
+   "source": "172.16.0.1",
+   "destination": "192.168.10.50",
+   "destination_port": 80,
+   "service": "http",
+   "protocol": "TCP",
+   "key_protocol_features": [
+    "All flows contain SYN and ACK flags (indicating established connections)",
+    "All flows contain PSH flag (indicating data push)",
+    "All flows terminate with FIN flag (graceful connection close)",
+    "No RST or URG flags observed",
+    "Bidirectional payload exchange present in every flow"
+   ],
+   "volume_features": {
+    "total_flows": 73,
+    "avg_forward_packets": 199.7,
+    "avg_backward_packets": 102.8,
+    "avg_forward_bytes": 42950.0,
+    "avg_backward_bytes": 70950.0,
+    "total_forward_bytes": 3135088,
+    "total_backward_bytes": 5179370
+   },
+   "timing_features": {
+    "active_span_seconds": 2413.5,
+    "flows_per_minute": 1.81,
+    "mean_inter_flow_gap_seconds": 33.52,
+    "median_flow_duration_seconds": 34.09,
+    "max_flow_duration_seconds": 35.45
+   }
+  },
+  "description": "The traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80 (HTTP). The session spans approximately 40 minutes with a low, steady rate of roughly 1.8 flows per minute. Each flow is short-lived, lasting between 33 and 35 seconds, with consistent inter-flow gaps averaging around 33-34 seconds. The traffic exhibits a distinct asymmetry: the reverse direction (destination to source) carries significantly more data (approx. 70KB average) than the forward direction (approx. 43KB average), suggesting the server is responding with larger payloads (e.g., HTML content, scripts, or images) while the client sends smaller requests. The TCP flags indicate a standard three-way handshake followed by data transfer and a graceful four-way termination for every connection. This pattern of repeated, short-lived connections to a single target on HTTP, where each session involves a request-response cycle with asymmetric payload sizes, is characteristic of an automated web crawler, spider, or bot harvesting content from the target server."
+ },
+ "trace": [
+  {
+   "stage": "abstraction",
+   "prompt": "Below is a compressed summary of a group of network flows that an upstream NIDS has\nflagged as malicious. The flows share the same source IP, destination IP, destination port and\ntransport protocol (or, for a scanning source, the same source IP).\n\nFlow summary:\n{\n \"src_ip\": \"172.16.0.1\",\n \"dst_ip\": \"192.168.10.50\",\n \"dst_port\": 80,\n \"protocol\": \"TCP\",\n \"service\": \"http\",\n \"num_flows\": 73,\n \"distinct_src_ports\": 73,\n \"first_seen\": \"12:19:27\",\n \"last_seen\": \"12:59:41\",\n \"active_span_s\": 2413.5,\n \"flows_per_minute\": 1.81,\n \"inter_flow_gap_s\": {\n  \"mean\": 33.52,\n  \"median\": 32.89,\n  \"p95\": 34.25,\n  \"max\": 113.5,\n  \"cv\": 0.29\n },\n \"flow_duration_s\": {\n  \"mean\": 33.39,\n  \"median\": 34.09,\n  \"p95\": 35.26,\n  \"max\": 35.45\n },\n \"fwd_packets_per_flow\": {\n  \"mean\": 199.7,\n  \"median\": 204.0,\n  \"p95\": 204.0,\n  \"max\": 205.0\n },\n \"bwd_packets_per_flow\": {\n  \"mean\": 102.8,\n  \"median\": 105.0,\n  \"p95\": 105.0,\n  \"max\": 107.0\n },\n \"fwd_bytes_per_flow\": {\n  \"mean\": 42950.0,\n  \"median\": 43910.0,\n  \"p95\": 43950.0,\n  \"max\": 43950.0\n },\n \"bwd_bytes_per_flow\": {\n  \"mean\": 70950.0,\n  \"median\": 72190.0,\n  \"p95\": 72210.0,\n  \"max\": 80530.0\n },\n \"total_fwd_bytes\": 3135088,\n \"total_bwd_bytes\": 5179370,\n \"flows_without_response_pct\": 0.0,\n \"flows_without_payload_pct\": 0.0,\n \"tcp_flags_pct_of_flows\": {\n  \"FIN\": 100.0,\n  \"SYN\": 100.0,\n  \"RST\": 0.0,\n  \"PSH\": 100.0,\n  \"ACK\": 100.0,\n  \"URG\": 0.0\n },\n \"sampled_flow_shapes\": {\n  \"sample_size\": 42,\n  \"most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share\": {\n   \"(204, 105, 43906, 72185)\": \"7%\",\n   \"(204, 105, 43951, 72202)\": \"7%\",\n   \"(204, 105, 43951, 72194)\": \"7%\",\n   \"(204, 105, 43906, 72180)\": \"5%\",\n   \"(204, 105, 43906, 72183)\": \"5%\"\n  }\n }\n}\n\nField notes: \"fwd\" is the direction from the source (the connection initiator) to the\ndestination, \"bwd\" the reverse direction. Durations and gaps are in seconds. \"*_per_flow\" fields are\nstatistics over the flows of the group. \"tcp_flags_pct_of_flows\" is the share of flows in which each\nflag was seen. \"sampled_flow_shapes\" lists the most common per-flow packet/byte patterns in a random\nsample of the group. \"scan_context\", if present, describes a source that contacted many destinations;\nits most repetitive probe flows were filtered out before summarizing.\n\nAnalyze the summary from a network-security perspective and produce two outputs:\n1. \"attributes\": a structured enumeration of the key attributes: source, destination, destination\n   port and service, protocol, and lists of the key protocol features and of the volume and timing\n   features.\n2. \"description\": a free-form behavioral description. Cover traffic directionality (who initiates,\n   who answers, asymmetries between the two directions), temporal patterns (rate, burstiness,\n   periodicity, session lengths), and protocol-specific semantics (what the packet and byte patterns\n   and TCP flags imply about the application-layer exchange). Explain what activity this behavior\n   most plausibly reflects.\n\nDescribe only what the evidence supports. Do not cite MITRE ATT&CK identifiers.\nReturn JSON: {\"attributes\": {...}, \"description\": \"...\"}",
+   "response": "{\n  \"attributes\": {\n    \"source\": \"172.16.0.1\",\n    \"destination\": \"192.168.10.50\",\n    \"destination_port\": 80,\n    \"service\": \"http\",\n    \"protocol\": \"TCP\",\n    \"key_protocol_features\": [\n      \"All flows contain SYN and ACK flags (indicating established connections)\",\n      \"All flows contain PSH flag (indicating data push)\",\n      \"All flows terminate with FIN flag (graceful connection close)\",\n      \"No RST or URG flags observed\",\n      \"Bidirectional payload exchange present in every flow\"\n    ],\n    \"volume_features\": {\n      \"total_flows\": 73,\n      \"avg_forward_packets\": 199.7,\n      \"avg_backward_packets\": 102.8,\n      \"avg_forward_bytes\": 42950.0,\n      \"avg_backward_bytes\": 70950.0,\n      \"total_forward_bytes\": 3135088,\n      \"total_backward_bytes\": 5179370\n    },\n    \"timing_features\": {\n      \"active_span_seconds\": 2413.5,\n      \"flows_per_minute\": 1.81,\n      \"mean_inter_flow_gap_seconds\": 33.52,\n      \"median_flow_duration_seconds\": 34.09,\n      \"max_flow_duration_seconds\": 35.45\n    }\n  },\n  \"description\": \"The traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80 (HTTP). The session spans approximately 40 minutes with a low, steady rate of roughly 1.8 flows per minute. Each flow is short-lived, lasting between 33 and 35 seconds, with consistent inter-flow gaps averaging around 33-34 seconds. The traffic exhibits a distinct asymmetry: the reverse direction (destination to source) carries significantly more data (approx. 70KB average) than the forward direction (approx. 43KB average), suggesting the server is responding with larger payloads (e.g., HTML content, scripts, or images) while the client sends smaller requests. The TCP flags indicate a standard three-way handshake followed by data transfer and a graceful four-way termination for every connection. This pattern of repeated, short-lived connections to a single target on HTTP, where each session involves a request-response cycle with asymmetric payload sizes, is characteristic of an automated web crawler, spider, or bot harvesting content from the target server.\"\n}",
+   "tokens": 1887
+  }
+ ]
+}

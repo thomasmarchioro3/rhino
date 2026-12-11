@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The traffic originates from a single internal host (172.16.0.1) exhibiting automated behavior (high flow rate, small requests/large responses). This pattern is consistent with a compromised host using valid credentials to access an external or internal web server for data exfiltration or command-and-control communication.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1567",
+   "technique_name": "Exfiltration Over Web Service",
+   "tactic": "Exfiltration",
+   "reason": "The traffic shows extreme asymmetry where the client sends small payloads (~586 bytes) and receives large responses (~9173 bytes), indicating a 'pull' exfiltration method. The high volume of flows (7,567) and total backward bytes (69MB) confirm active data transfer over HTTP.",
+   "official_name": "Exfiltration Over Web Service",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel. Popular Web services acting as an exfiltration mechanism may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to compromise. Firewall rules may also already exist to permit traffic to these services. Web service providers also commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
+   "error": null
+  },
+  {
+   "technique_id": "T1070",
+   "technique_name": "Indicator Removal",
+   "tactic": "Defense Evasion",
+   "reason": "The presence of RST flags in ~38% of flows suggests frequent connection resets. This behavior is often employed by malware to evade detection by NIDS/IPS systems that rely on stateful inspection or to bypass rate limiting/throttling mechanisms.",
+   "official_name": "Indicator Removal",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses. Various artifacts may be created by an adversary or something that can be attributed to an adversary’s actions. Typically these artifacts are used as defensive indicators related to monitored events, such as strings from downloaded files, logs that are generated from user actions, and other data analyzed by defenders. Location, format, and type of artifact (such as command or login history) are often specific to each platform. Removal of these indicators may interfere with event collection, reporting, or other processes used to detect intrusion activity. This may compr",
+   "error": null
+  },
+  {
+   "technique_id": "T1095",
+   "technique_name": "Non-Application Layer Protocol",
+   "tactic": "Command and Control",
+   "reason": "While the service is HTTP, the high volume of short-lived connections with rapid reconnection attempts (burstiness) suggests the use of a custom script or tool to tunnel C2 traffic or exfiltrate data in a way that mimics legitimate web browsing but operates outside standard application-layer protocols.",
+   "official_name": "Non-Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may use an OSI non-application layer protocol for communication between host and C2 server or among infected hosts within a network. The list of possible protocols is extensive. Specific examples include use of network layer protocols, such as the Internet Control Message Protocol (ICMP), transport layer protocols, such as the User Datagram Protocol (UDP), session layer protocols, such as Socket Secure (SOCKS), as well as redirected/tunneled protocols, such as Serial over LAN (SOL). ICMP communication between hosts is one example. Because ICMP is part of the Internet Protocol Suite, it is required to be implemented by all IP-compatible hosts. However, it is not as commonly monito",
+   "error": null
+  },
+  {
+   "technique_id": "T1071",
+   "technique_name": "Web Services",
+   "tactic": "Command and Control",
+   "reason": "The traffic utilizes HTTP (port 80) to establish communication channels. The high flow rate and specific payload sizes are characteristic of malware utilizing web services for C2 or data exfiltration.",
+   "official_name": "Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may communicate using OSI application layer protocols to avoid detection/network filtering by blending in with existing traffic. Commands to the remote system, and often the results of those commands, will be embedded within the protocol traffic between the client and server. Adversaries may utilize many different protocols, including those used for web browsing, transferring files, electronic mail, DNS, or publishing/subscribing. For connections that occur internally within an enclave (such as those between a proxy or pivot node and other nodes), commonly used protocols are SMB, SSH, or RDP.",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"High volume of flows (7567) from a single source to a single destination on port 80.\",\n  \"Distinct source ports indicate multiple concurrent connections or rapid reconnection attempts.\",\n  \"TCP flags show 100% SYN and PSH, indicating connection initiation and data push; 38.2% RST suggests frequent resets or closed connections.\",\n  \"Asymmetric payload sizes: Forward direction (client to server) averages ~586 bytes, while backward direction (server to client) averages ~9173 bytes.\",\n  \"Forward packets per flow are low (mean ~8.8), while backward packets are slightly higher (mean ~5.2), suggesting small request headers followed by larger response bodies.\",\n  \"Flow durations have a high coefficient of variation (28.51) and a long tail (max 119.7s vs median 11.92s), indicating variable session lengths typical of data transfer.\"\n ],\n \"volume_features\": {\n  \"total_flows\": 7567,\n  \"total_forward_bytes\": 4433526,\n  \"total_backward_bytes\": 69413007,\n  \"ratio_backward_to_forward_bytes\": 15.66\n },\n \"timing_features\": {\n  \"active_span_seconds\": 586.3,\n  \"flows_per_minute\": 774.4,\n  \"mean_inter_flow_gap_s\": 0.07749,\n  \"median_inter_flow_gap_s\": 0.000564,\n  \"burstiness_indicator\": \"High burstiness with median gap near zero and high coefficient of variation.\"\n }\n}\n\nBehavior description:\nThe traffic originates from a single internal host (172.16.0.1) targeting a specific web server (192.168.10.50) on port 80. The connection pattern is characterized by a massive volume of short-lived TCP sessions, with over 7,500 flows established within roughly 10 minutes. The traffic exhibits extreme asymmetry: the client sends very small payloads (mean ~586 bytes) while receiving significantly larger responses (mean ~9173 bytes), consistent with HTTP requests fetching data from a server. The high flow rate (approx. 12.9 flows per second) and near-zero median inter-flow gap suggest either an automated script rapidly polling the endpoint, a vulnerability scanner enumerating resources, or a compromised host exfiltrating data in small chunks while receiving large responses. The presence of RST flags in ~38% of flows indicates that many connections were abruptly terminated, possibly due to server-side rate limiting, firewall intervention, or the client closing connections after receiving partial data. The lack of payload in 0% of flows (per the summary field) combined with the byte counts suggests the NIDS may have truncated inspection or the 'payload' field refers to application-layer content specifically parsed, while raw bytes are present; however, given the high byte count in the reverse direction, this is clearly active data transfer rather than pure scanning. The behavior most plausibly reflects an automated data retrieval process (e.g., a botnet member downloading files, a vulnerability scanner fetching specific paths, or a compromised host performing bulk data exfiltration via HTTP).\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The traffic originates from a single internal host (172.16.0.1) exhibiting automated behavior (high flow rate, small requests/large responses). This pattern is consistent with a compromised host using valid credentials to access an external or internal web server for data exfiltration or command-and-control communication.\"\n    },\n    {\n      \"technique_id\": \"T1567\",\n      \"technique_name\": \"Exfiltration Over Web Service\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The traffic shows extreme asymmetry where the client sends small payloads (~586 bytes) and receives large responses (~9173 bytes), indicating a 'pull' exfiltration method. The high volume of flows (7,567) and total backward bytes (69MB) confirm active data transfer over HTTP.\"\n    },\n    {\n      \"technique_id\": \"T1070\",\n      \"technique_name\": \"Indicator Removal\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The presence of RST flags in ~38% of flows suggests frequent connection resets. This behavior is often employed by malware to evade detection by NIDS/IPS systems that rely on stateful inspection or to bypass rate limiting/throttling mechanisms.\"\n    },\n    {\n      \"technique_id\": \"T1095\",\n      \"technique_name\": \"Non-Application Layer Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"While the service is HTTP, the high volume of short-lived connections with rapid reconnection attempts (burstiness) suggests the use of a custom script or tool to tunnel C2 traffic or exfiltrate data in a way that mimics legitimate web browsing but operates outside standard application-layer protocols.\"\n    },\n    {\n      \"technique_id\": \"T1071\",\n      \"technique_name\": \"Web Services\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The traffic utilizes HTTP (port 80) to establish communication channels. The high flow rate and specific payload sizes are characteristic of malware utilizing web services for C2 or data exfiltration.\"\n    }\n  ]\n}",
+   "tokens": 1473
+  }
+ ],
+ "group_id": "g006"
+}

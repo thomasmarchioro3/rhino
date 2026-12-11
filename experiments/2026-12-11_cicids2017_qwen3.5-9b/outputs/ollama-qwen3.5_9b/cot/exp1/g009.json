@@ -1,0 +1,73 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1568",
+   "technique_name": "Exfiltration Over C2 Channel",
+   "tactic": "Command and Control",
+   "reason": "The asymmetric traffic pattern with high forward bytes (4.6MB) and near-zero reverse bytes indicates data being pushed from the victim host to an external listener, consistent with exfiltration via a compromised host acting as a C2 channel.",
+   "official_name": "Dynamic Resolution",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may dynamically establish connections to command and control infrastructure to evade common detections and remediations. This may be achieved by using malware that shares a common algorithm with the infrastructure the adversary uses to receive the malware's communications. These calculations can be used to dynamically adjust parameters such as the domain name, IP address, or port number the malware uses for command and control. Adversaries may use dynamic resolution for the purpose of Fallback Channels. When contact is lost with the primary command and control server malware may employ dynamic resolution as a means to reestablishing command and control.",
+   "error": null
+  },
+  {
+   "technique_id": "T1074",
+   "technique_name": "Data Staging",
+   "tactic": "Collection",
+   "reason": "The high volume of data transfer suggests that files or data were staged on the victim system (192.168.10.50) and then transmitted in bulk, likely via HTTP POST requests given the port 80 usage.",
+   "official_name": "Data Staged",
+   "official_tactics": [
+    "Collection"
+   ],
+   "official_description": "Adversaries may stage collected data in a central location or directory prior to Exfiltration. Data may be kept in separate files or combined into one file through techniques such as Archive Collected Data. Interactive command shells may be used, and common functionality within cmd and bash may be used to copy data into a staging location. In cloud environments, adversaries may stage data within a particular instance or virtual machine before exfiltration. An adversary may Create Cloud Instance and stage data in that instance. Adversaries may choose to stage data from a victim network in a centralized location prior to Exfiltration to minimize the number of connections made to their C2 serve",
+   "error": null
+  },
+  {
+   "technique_id": "T1071",
+   "technique_name": "Application Layer Protocol",
+   "tactic": "Command and Control",
+   "reason": "The traffic utilizes HTTP (port 80) to disguise or facilitate the exfiltration of data, a common technique for hiding C2 communications within legitimate-looking web traffic.",
+   "official_name": "Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may communicate using OSI application layer protocols to avoid detection/network filtering by blending in with existing traffic. Commands to the remote system, and often the results of those commands, will be embedded within the protocol traffic between the client and server. Adversaries may utilize many different protocols, including those used for web browsing, transferring files, electronic mail, DNS, or publishing/subscribing. For connections that occur internally within an enclave (such as those between a proxy or pivot node and other nodes), commonly used protocols are SMB, SSH, or RDP.",
+   "error": null
+  },
+  {
+   "technique_id": "T1572",
+   "technique_name": "Exfiltration Over Alternative Protocol",
+   "tactic": "Command and Control",
+   "reason": "While HTTP is a standard protocol, the high volume and specific pattern of pushing data to an external IP could be interpreted as using an alternative channel if the destination is not a standard web server, though T1568 is more precise for C2 exfiltration.",
+   "official_name": "Protocol Tunneling",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may tunnel network communications to and from a victim system within a separate protocol to avoid detection/network filtering and/or enable access to otherwise unreachable systems. Tunneling involves explicitly encapsulating a protocol within another. This behavior may conceal malicious traffic by blending in with existing traffic and/or provide an outer layer of encryption (similar to a VPN). Tunneling could also enable routing of network packets that would otherwise not reach their intended destination, such as SMB, RDP, or other traffic that would be filtered by network appliances or not routed over the Internet. There are various means to encapsulate a protocol within another",
+   "error": null
+  },
+  {
+   "technique_id": "T1070",
+   "technique_name": "Clear Command History",
+   "tactic": "Defense Evasion",
+   "reason": "The frequent RST flags (52%) and short connection resets might indicate attempts to clear logs or terminate connections quickly after data transfer, though this is less certain than the exfiltration indicators.",
+   "official_name": "Indicator Removal",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses. Various artifacts may be created by an adversary or something that can be attributed to an adversary’s actions. Typically these artifacts are used as defensive indicators related to monitored events, such as strings from downloaded files, logs that are generated from user actions, and other data analyzed by defenders. Location, format, and type of artifact (such as command or login history) are often specific to each platform. Removal of these indicators may interfere with event collection, reporting, or other processes used to detect intrusion activity. This may compr",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"High volume of flows (3859) from a single source to a single destination on port 80.\",\n  \"Asymmetric traffic: Forward direction (source to dest) carries significantly more packets and bytes than the reverse direction.\",\n  \"Reverse direction shows near-zero payload in median cases (bwd_bytes_per_flow median 0.0).\",\n  \"TCP flags indicate persistent connections with data transfer (PSH, ACK present in 100% of flows), frequent resets (RST in 52%), and new connection attempts (SYN in 54%).\",\n  \"Flow durations are relatively long (mean 83.8s) compared to typical scanning probes.\",\n  \"Inter-flow gaps show high burstiness with a very low median gap (0.00036s) but a high mean (0.331s), suggesting rapid succession of flows within bursts.\"\n ],\n \"volume_features\": {\n  \"total_flows\": 3859,\n  \"total_forward_bytes\": 4657057,\n  \"total_backward_bytes\": 136689,\n  \"flows_per_minute\": 181.34\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1276.8,\n  \"mean_inter_flow_gap_s\": 0.331,\n  \"median_inter_flow_gap_s\": 0.00036,\n  \"max_inter_flow_gap_s\": 9.121,\n  \"mean_flow_duration_s\": 83.8\n }\n}\n\nBehavior description:\nThe traffic exhibits a high-volume, asymmetric pattern originating from 172.16.0.1 targeting 192.168.10.50 on HTTP port 80. The source initiates connections that result in substantial data transfer in the forward direction (mean ~1.2KB per flow) while the reverse direction is minimal or empty (median 0 bytes), indicating the destination is responding with data but not initiating significant traffic back. The presence of RST flags in over half the flows suggests frequent connection resets, possibly due to payload size limits, application errors, or active termination by the server. Despite the high flow count and bursty inter-arrival times (median gap near zero), individual sessions last nearly a minute on average, which is inconsistent with simple port scanning but consistent with automated data exfiltration, bulk scraping, or a compromised host pushing large payloads to an external listener that is struggling to handle the volume. The lack of payload in the reverse direction combined with high forward byte counts strongly points to one-way data transfer (exfiltration) or server-side error responses to massive client requests.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic exhibits a high volume of asymmetric flows (3859 flows) where the forward direction carries significant data (~4.6MB total) while the reverse direction is nearly empty (median 0 bytes). This pattern indicates a one-way data transfer from the destination (192.168.10.50) to the source (172.16.0.1), which is characteristic of data exfiltration. The high flow count and bursty nature suggest automated tools or compromised hosts pushing data out. The frequent RST flags indicate the server may be struggling with the volume or terminating connections due to payload limits, consistent with bulk scraping or exfiltration attempts. Therefore, the primary mapping is to Exfiltration over C2 Channels (T1568) and potentially Data Staging (T1074) if the data was collected locally before transfer. The tactic is Command and Control for T1568 and Collection for T1074.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1568\",\n      \"technique_name\": \"Exfiltration Over C2 Channel\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The asymmetric traffic pattern with high forward bytes (4.6MB) and near-zero reverse bytes indicates data being pushed from the victim host to an external listener, consistent with exfiltration via a compromised host acting as a C2 channel.\"\n    },\n    {\n      \"technique_id\": \"T1074\",\n      \"technique_name\": \"Data Staging\",\n      \"tactic\": \"Collection\",\n      \"reason\": \"The high volume of data transfer suggests that files or data were staged on the victim system (192.168.10.50) and then transmitted in bulk, likely via HTTP POST requests given the port 80 usage.\"\n    },\n    {\n      \"technique_id\": \"T1071\",\n      \"technique_name\": \"Application Layer Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The traffic utilizes HTTP (port 80) to disguise or facilitate the exfiltration of data, a common technique for hiding C2 communications within legitimate-looking web traffic.\"\n    },\n    {\n      \"technique_id\": \"T1572\",\n      \"technique_name\": \"Exfiltration Over Alternative Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"While HTTP is a standard protocol, the high volume and specific pattern of pushing data to an external IP could be interpreted as using an alternative channel if the destination is not a standard web server, though T1568 is more precise for C2 exfiltration.\"\n    },\n    {\n      \"technique_id\": \"T1070\",\n      \"technique_name\": \"Clear Command History\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The frequent RST flags (52%) and short connection resets might indicate attempts to clear logs or terminate connections quickly after data transfer, though this is less certain than the exfiltration indicators.\"\n    }\n  ]\n}",
+   "tokens": 1581
+  }
+ ],
+ "group_id": "g009"
+}
