@@ -1,0 +1,163 @@
+{
+ "summary": {
+  "technique_top1_micro": {
+   "mean": 0.0,
+   "std": 0.0
+  },
+  "technique_top1_macro": {
+   "mean": 0.0,
+   "std": 0.0
+  },
+  "tactic_top1_micro": {
+   "mean": 0.038188120556959054,
+   "std": 0.0
+  },
+  "tactic_top1_macro": {
+   "mean": 2.270962732919255,
+   "std": 0.0
+  },
+  "technique_top3_micro": {
+   "mean": 11.386587809829688,
+   "std": 0.0
+  },
+  "technique_top3_macro": {
+   "mean": 30.687111801242235,
+   "std": 0.0
+  },
+  "tactic_top3_micro": {
+   "mean": 11.470144723185086,
+   "std": 0.0
+  },
+  "tactic_top3_macro": {
+   "mean": 35.65605590062112,
+   "std": 0.0
+  },
+  "technique_top5_micro": {
+   "mean": 12.683025543609528,
+   "std": 0.0
+  },
+  "technique_top5_macro": {
+   "mean": 44.97282608695652,
+   "std": 0.0
+  },
+  "tactic_top5_micro": {
+   "mean": 43.8210315362069,
+   "std": 0.0
+  },
+  "tactic_top5_macro": {
+   "mean": 55.03664307690359,
+   "std": 0.0
+  },
+  "invalid_tt_rate_fused": {
+   "mean": 0.0,
+   "std": 0.0
+  },
+  "invalid_tt_rate_ranked": {
+   "mean": 0.0,
+   "std": 0.0
+  },
+  "tactic_mismatch_rate_top3": {
+   "mean": 0.0,
+   "std": 0.0
+  },
+  "tactic_mismatch_rate_top5": {
+   "mean": 0.0,
+   "std": 0.0
+  },
+  "tokens_excluding_abstraction": {
+   "mean": 192326.0,
+   "std": 0.0
+  }
+ },
+ "per_exp": {
+  "exp1": {
+   "missing_groups": [],
+   "technique_top1_micro": 0.0,
+   "technique_top1_macro": 0.0,
+   "technique_top1_per_category": {
+    "Botnet": 0.0,
+    "DoS/DDoS": 0.0,
+    "FTP-Patator": 0.0,
+    "Heartbleed": 0.0,
+    "Portscan": 0.0,
+    "SSH-Patator": 0.0,
+    "Web Attack": 0.0
+   },
+   "tactic_top1_micro": 0.038188120556959054,
+   "tactic_top1_macro": 2.270962732919255,
+   "tactic_top1_per_category": {
+    "Botnet": 15.896739130434783,
+    "DoS/DDoS": 0.0,
+    "FTP-Patator": 0.0,
+    "Heartbleed": 0.0,
+    "Portscan": 0.0,
+    "SSH-Patator": 0.0,
+    "Web Attack": 0.0
+   },
+   "technique_top3_micro": 11.386587809829688,
+   "technique_top3_macro": 30.687111801242235,
+   "technique_top3_per_category": {
+    "Botnet": 14.80978260869565,
+    "DoS/DDoS": 0.0,
+    "FTP-Patator": 0.0,
+    "Heartbleed": 0.0,
+    "Portscan": 100.0,
+    "SSH-Patator": 100.0,
+    "Web Attack": 0.0
+   },
+   "tactic_top3_micro": 11.470144723185086,
+   "tactic_top3_macro": 35.65605590062112,
+   "tactic_top3_per_category": {
+    "Botnet": 49.59239130434783,
+    "DoS/DDoS": 0.0,
+    "FTP-Patator": 0.0,
+    "Heartbleed": 0.0,
+    "Portscan": 100.0,
+    "SSH-Patator": 100.0,
+    "Web Attack": 0.0
+   },
+   "technique_top5_micro": 12.683025543609528,
+   "technique_top5_macro": 44.97282608695652,
+   "technique_top5_per_category": {
+    "Botnet": 14.80978260869565,
+    "DoS/DDoS": 0.0,
+    "FTP-Patator": 100.0,
+    "Heartbleed": 0.0,
+    "Portscan": 100.0,
+    "SSH-Patator": 100.0,
+    "Web Attack": 0.0
+   },
+   "tactic_top5_micro": 43.8210315362069,
+   "tactic_top5_macro": 55.03664307690359,
+   "tactic_top5_per_category": {
+    "Botnet": 49.59239130434783,
+    "DoS/DDoS": 35.66411023397731,
+    "FTP-Patator": 100.0,
+    "Heartbleed": 0.0,
+    "Portscan": 100.0,
+    "SSH-Patator": 100.0,
+    "Web Attack": 0.0
+   },
+   "invalid_tt_rate_fused": 0.0,
+   "invalid_tt_rate_ranked": 0.0,
+   "tactic_mismatch_rate_top1": null,
+   "tactic_mismatch_rate_top3": 0.0,
+   "tactic_mismatch_rate_top5": 0.0,
+   "class_f1_top1": {
+    "T1046": 0.0,
+    "T1071": 0.0,
+    "T1110": 0.0,
+    "T1190": 0.0,
+    "T1499": 0.0
+   },
+   "class_f1_top5": {
+    "T1046": 1.0,
+    "T1071": 0.2579881656804734,
+    "T1110": 1.0,
+    "T1190": 0.0,
+    "T1499": 0.0
+   },
+   "tokens_excluding_abstraction": 192326
+  }
+ }
+}

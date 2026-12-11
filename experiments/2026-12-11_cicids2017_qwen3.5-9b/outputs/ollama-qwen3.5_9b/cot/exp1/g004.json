@@ -1,0 +1,73 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1568",
+   "technique_name": "Exfiltration Over C2 Channel",
+   "tactic": "Exfiltration",
+   "reason": "The traffic shows a high asymmetry ratio (mean forward bytes ~9.7KB vs backward ~129B) with payload in every flow, indicating the internal host is actively pushing data to an external destination, consistent with exfiltration via a C2 channel.",
+   "official_name": "Dynamic Resolution",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may dynamically establish connections to command and control infrastructure to evade common detections and remediations. This may be achieved by using malware that shares a common algorithm with the infrastructure the adversary uses to receive the malware's communications. These calculations can be used to dynamically adjust parameters such as the domain name, IP address, or port number the malware uses for command and control. Adversaries may use dynamic resolution for the purpose of Fallback Channels. When contact is lost with the primary command and control server malware may employ dynamic resolution as a means to reestablishing command and control.",
+   "error": "tactic 'Exfiltration' is not a valid tactic for T1568; valid tactics: Command and Control"
+  },
+  {
+   "technique_id": "T1071",
+   "technique_name": "Application Layer Protocol",
+   "tactic": "Command and Control",
+   "reason": "The traffic uses port 8080 (http-alt) to communicate with an external IP. The structured nature of the flows (SYN, PSH, ACK, FIN) suggests the use of a standard or alternative application layer protocol to mask C2 traffic.",
+   "official_name": "Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may communicate using OSI application layer protocols to avoid detection/network filtering by blending in with existing traffic. Commands to the remote system, and often the results of those commands, will be embedded within the protocol traffic between the client and server. Adversaries may utilize many different protocols, including those used for web browsing, transferring files, electronic mail, DNS, or publishing/subscribing. For connections that occur internally within an enclave (such as those between a proxy or pivot node and other nodes), commonly used protocols are SMB, SSH, or RDP.",
+   "error": null
+  },
+  {
+   "technique_id": "T1571",
+   "technique_name": "Non-Standard Port",
+   "tactic": "Command and Control",
+   "reason": "The destination port is 8080, which is a non-standard port often used by attackers to evade firewall rules or signature-based detection that focuses on standard ports like 80 or 443.",
+   "official_name": "Non-Standard Port",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may communicate using a protocol and port pairing that are typically not associated. For example, HTTPS over port 8088 or port 587 as opposed to the traditional port 443. Adversaries may make changes to the standard port used by a protocol to bypass filtering or muddle analysis/parsing of network data. Adversaries may also make changes to victim systems to abuse non-standard ports. For example, Registry keys and other configuration settings can be used to modify protocol and port pairings.",
+   "error": null
+  },
+  {
+   "technique_id": "T1567",
+   "technique_name": "Exfiltration Over Web Service",
+   "tactic": "Exfiltration",
+   "reason": "The traffic targets port 8080 (http-alt), which is commonly associated with web services. The attacker may be leveraging a web service interface to exfiltrate data.",
+   "official_name": "Exfiltration Over Web Service",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel. Popular Web services acting as an exfiltration mechanism may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to compromise. Firewall rules may also already exist to permit traffic to these services. Web service providers also commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
+   "error": null
+  },
+  {
+   "technique_id": "T1562.004",
+   "technique_name": "Disable or Modify System Firewall",
+   "tactic": "Defense Evasion",
+   "reason": "While not directly observable in the packet flags, the use of distinct source ports for every flow and the specific pacing suggests an attempt to evade network security controls, potentially including firewall logging thresholds or rate limiting.",
+   "official_name": "Disable or Modify System Firewall",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may disable or modify system firewalls in order to bypass controls limiting network usage. Changes could be disabling the entire mechanism as well as adding, deleting, or modifying particular rules. This can be done numerous ways depending on the operating system, including via command-line, editing Windows Registry keys, and Windows Control Panel. Modifying or disabling a system firewall may enable adversary C2 communications, lateral movement, and/or data exfiltration that would otherwise not be allowed. For example, adversaries may add a new firewall rule for a well-known protocol (such as RDP) using a non-traditional and potentially less securitized port (i.e. Non-Standard Po",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"192.168.10.9\",\n \"destination\": \"205.174.165.73\",\n \"destination_port\": 8080,\n \"service\": \"http-alt\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"Distinct source ports used for every single flow (151 unique ports)\",\n  \"All flows contain FIN, SYN, PSH, and ACK flags\",\n  \"No RST or URG flags observed\",\n  \"Zero percentage of flows without response\",\n  \"Zero percentage of flows without payload\"\n ],\n \"volume_features\": {\n  \"forward_bytes_mean\": 9774.0,\n  \"backward_bytes_mean\": 128.9,\n  \"asymmetry_ratio\": 75.86,\n  \"max_forward_bytes\": 204300.0,\n  \"max_backward_bytes\": 139.0\n },\n \"timing_features\": {\n  \"active_span_seconds\": 3449.6,\n  \"flows_per_minute\": 2.63,\n  \"inter_flow_gap_mean_seconds\": 23.0,\n  \"flow_duration_mean_seconds\": 0.1048\n }\n}\n\nBehavior description:\nThe traffic originates from an internal host (192.168.10.9) targeting a specific external IP (205.174.165.73) on port 8080. The connection pattern is highly asymmetric: the initiator sends significantly more data (mean ~9.7 KB) than it receives (mean ~129 B), with the maximum payload in a single forward flow reaching over 200 KB while reverse flows are capped at 139 B. Temporally, the activity spans approximately 57 minutes with a low average rate of roughly 2.6 connections per minute and an inter-flow gap mean of 23 seconds, suggesting a deliberate, paced probing or data exfiltration attempt rather than a high-speed burst. The TCP flags indicate that every connection completes a full handshake (SYN), transfers data (PSH, ACK), and terminates gracefully (FIN), with no resets observed. The fact that every flow has a distinct source port and includes payload suggests the initiator is actively pushing data to the destination in short-lived sessions. This behavior is consistent with an automated tool attempting to exfiltrate data to a command-and-control server or a compromised host, where the internal machine acts as a 'beacon' sending small chunks of data to an external listener over HTTP-alt.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic exhibits a classic 'beaconing' pattern where an internal host (192.168.10.9) initiates connections to a specific external IP (205.174.165.73) on port 8080. The high asymmetry ratio (forward bytes >> backward bytes) and the presence of payload in every flow strongly suggest data exfiltration, where the compromised host is pushing data out. The distinct source ports for every flow indicate an attempt to evade detection by varying connection parameters, a common tactic in Command and Control (C2) communications. The low frequency (2.6 flows/min) and long duration (57 mins) confirm a persistent, automated process rather than a burst attack. Therefore, the primary mapping is to Exfiltration over C2 Channels (T1568) and potentially Data Staging or Exfiltration via Alternative Protocol if port 8080 is being used for non-standard HTTP traffic. The behavior also aligns with Command and Control (T1071) generally.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1568\",\n      \"technique_name\": \"Exfiltration Over C2 Channel\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The traffic shows a high asymmetry ratio (mean forward bytes ~9.7KB vs backward ~129B) with payload in every flow, indicating the internal host is actively pushing data to an external destination, consistent with exfiltration via a C2 channel.\"\n    },\n    {\n      \"technique_id\": \"T1071\",\n      \"technique_name\": \"Application Layer Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The traffic uses port 8080 (http-alt) to communicate with an external IP. The structured nature of the flows (SYN, PSH, ACK, FIN) suggests the use of a standard or alternative application layer protocol to mask C2 traffic.\"\n    },\n    {\n      \"technique_id\": \"T1571\",\n      \"technique_name\": \"Non-Standard Port\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The destination port is 8080, which is a non-standard port often used by attackers to evade firewall rules or signature-based detection that focuses on standard ports like 80 or 443.\"\n    },\n    {\n      \"technique_id\": \"T1567\",\n      \"technique_name\": \"Exfiltration Over Web Service\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The traffic targets port 8080 (http-alt), which is commonly associated with web services. The attacker may be leveraging a web service interface to exfiltrate data.\"\n    },\n    {\n      \"technique_id\": \"T1562.004\",\n      \"technique_name\": \"Disable or Modify System Firewall\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"While not directly observable in the packet flags, the use of distinct source ports for every flow and the specific pacing suggests an attempt to evade network security controls, potentially including firewall logging thresholds or rate limiting.\"\n    }\n  ]\n}",
+   "tokens": 1530
+  }
+ ],
+ "group_id": "g004"
+}

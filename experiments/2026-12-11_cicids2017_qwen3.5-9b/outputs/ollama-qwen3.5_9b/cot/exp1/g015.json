@@ -1,0 +1,71 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1595",
+   "technique_name": "Active Scanning for Vulnerabilities",
+   "tactic": "Discovery",
+   "reason": "The traffic shows discrete, short-lived connections with high jitter in timing (non-periodic), consistent with automated scanning tools probing for open ports and specific vulnerabilities (e.g., directory enumeration or header checks) rather than maintaining persistent sessions.",
+   "official_name": "Active Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting. Active scans are those where the adversary probes victim infrastructure via network traffic, as opposed to other forms of reconnaissance that do not involve direct interaction. Adversaries may perform different forms of active scanning depending on what information they seek to gather. These scans can also be performed in various ways, including using native features of network protocols such as ICMP. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites/Domains or Search Open Technical Databases), establishing operational re",
+   "error": "tactic 'Discovery' is not a valid tactic for T1595; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1595.002",
+   "technique_name": "Active Scanning for Vulnerabilities: Automated Scanning",
+   "tactic": "Discovery",
+   "reason": "The bidirectional payload exchange where the source sends small requests and receives larger responses indicates an automated scanner sending probes (like GET/HEAD requests) to enumerate services or check for specific vulnerabilities.",
+   "official_name": "Vulnerability Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may scan victims for vulnerabilities that can be used during targeting. Vulnerability scans typically check if the configuration of a target host/application (ex: software and version) potentially aligns with the target of a specific exploit the adversary may seek to use. These scans may also include more broad attempts to Gather Victim Host Information that can be used to identify more commonly known, exploitable vulnerabilities. Vulnerability scans typically harvest running software and version numbers via server banners, listening ports, or other network artifacts. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites",
+   "error": "tactic 'Discovery' is not a valid tactic for T1595.002; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1595.003",
+   "technique_name": "Active Scanning for Vulnerabilities: Automated Scanning of Web Applications",
+   "tactic": "Discovery",
+   "reason": "The traffic targets port 80 (HTTP) with a pattern of request-response cycles typical of web application vulnerability scanners looking for common paths, misconfigurations, or specific CVEs.",
+   "official_name": "Wordlist Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may iteratively probe infrastructure using brute-forcing and crawling techniques. While this technique employs similar methods to Brute Force, its goal is the identification of content and infrastructure rather than the discovery of valid credentials. Wordlists used in these scans may contain generic, commonly used names and file extensions or terms specific to a particular software. Adversaries may also create custom, target-specific wordlists using data gathered from other Reconnaissance techniques (ex: Gather Victim Org Information, or Search Victim-Owned Websites). For example, adversaries may use web content discovery tools such as Dirb, DirBuster, and GoBuster and generic o",
+   "error": "tactic 'Discovery' is not a valid tactic for T1595.003; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1595.004",
+   "technique_name": "Active Scanning for Vulnerabilities: Automated Scanning of Web Applications (Directory Enumeration)",
+   "tactic": "Discovery",
+   "reason": "The asymmetry in traffic volume (small request, large response) and the short duration suggest the source is enumerating directories or files on the web server to find accessible resources.",
+   "official_name": null,
+   "official_tactics": null,
+   "official_description": null,
+   "error": "technique ID 'T1595.004' does not exist in MITRE ATT&CK v17.1"
+  },
+  {
+   "technique_id": "T1190",
+   "technique_name": "Exploit Public-Facing Application",
+   "tactic": "Initial Access",
+   "reason": "If the automated scanning is specifically targeting known vulnerabilities in public-facing applications to gain initial access, this technique applies. The opportunistic nature of the traffic supports the use of exploit frameworks that probe for and attempt to leverage public vulnerabilities.",
+   "official_name": "Exploit Public-Facing Application",
+   "official_tactics": [
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may attempt to exploit a weakness in an Internet-facing host or system to initially access a network. The weakness in the system can be a software bug, a temporary glitch, or a misconfiguration. Exploited applications are often websites/web servers, but can also include databases (like SQL), standard services (like SMB or SSH), network device administration and management protocols (like SNMP and Smart Install), and any other system with Internet-accessible open sockets. On ESXi infrastructure, adversaries may exploit exposed OpenSLP services; they may alternatively exploit exposed VMware vCenter servers. Depending on the flaw being exploited, this may also involve Exploitation f",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source_ip\": \"172.16.0.1\",\n \"destination_ip\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"All flows contain SYN and ACK flags (indicating connection establishment)\",\n  \"All flows contain PSH flag (indicating data push)\",\n  \"All flows terminate with FIN flag (graceful close)\",\n  \"No RST or URG flags observed\",\n  \"Bidirectional payload exchange present in every flow\"\n ],\n \"volume_features\": {\n  \"forward_bytes_mean\": 576.6,\n  \"backward_bytes_mean\": 2258.0,\n  \"total_forward_bytes\": 7496,\n  \"total_backward_bytes\": 29349,\n  \"asymmetry_ratio\": 4.01\n },\n \"timing_features\": {\n  \"active_span_seconds\": 424.6,\n  \"flows_per_minute\": 1.84,\n  \"inter_flow_gap_mean_seconds\": 35.38,\n  \"flow_duration_mean_seconds\": 5.141,\n  \"burstiness_indicator\": \"High variance in inter-flow gaps (CV=2.03) suggests non-periodic, opportunistic probing rather than a steady-state scan\"\n }\n}\n\nBehavior description:\nThe traffic originates from host 172.16.0.1 targeting HTTP service on port 80 of 192.168.10.50. The connection pattern is strictly bidirectional: every flow establishes a TCP session (SYN+ACK), exchanges payload data, and terminates gracefully (FIN). There is significant asymmetry in traffic volume, with the destination sending approximately four times more data than the source per flow (mean 2258 bytes vs 576 bytes), suggesting the server is responding to requests or pushing content. The temporal behavior shows a low rate of roughly 1.8 flows per minute over a 7-minute window, but with high jitter in the time between connections (mean gap 35s, max gap 261s). This lack of periodicity and the short duration of individual sessions (mean 5s) indicate that the source is not maintaining persistent connections or performing a continuous data exfiltration stream. Instead, the behavior reflects a series of discrete, short-lived interactions where the initiator sends small requests and receives larger responses before immediately closing the connection. This pattern is consistent with automated scanning for open ports followed by specific payload testing (e.g., directory enumeration, vulnerability probes like HTTP headers or common paths) or an attempt to enumerate services without establishing long-term sessions.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic exhibits a pattern of short-lived, bidirectional TCP connections to an HTTP service. The source sends small payloads (requests) and receives larger responses before closing the connection gracefully. The timing analysis reveals high variance in inter-flow gaps (burstiness), indicating opportunistic probing rather than a steady-state scan or data exfiltration. This behavior is characteristic of automated tools performing directory enumeration, vulnerability scanning, or service fingerprinting to map the attack surface. Therefore, the primary MITRE ATT&CK mapping falls under 'Discovery' (T1595) and potentially 'Initial Access' (T1190) if the probes are exploiting known vulnerabilities found during the scan.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1595\",\n      \"technique_name\": \"Active Scanning for Vulnerabilities\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The traffic shows discrete, short-lived connections with high jitter in timing (non-periodic), consistent with automated scanning tools probing for open ports and specific vulnerabilities (e.g., directory enumeration or header checks) rather than maintaining persistent sessions.\"\n    },\n    {\n      \"technique_id\": \"T1595.002\",\n      \"technique_name\": \"Active Scanning for Vulnerabilities: Automated Scanning\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The bidirectional payload exchange where the source sends small requests and receives larger responses indicates an automated scanner sending probes (like GET/HEAD requests) to enumerate services or check for specific vulnerabilities.\"\n    },\n    {\n      \"technique_id\": \"T1595.003\",\n      \"technique_name\": \"Active Scanning for Vulnerabilities: Automated Scanning of Web Applications\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The traffic targets port 80 (HTTP) with a pattern of request-response cycles typical of web application vulnerability scanners looking for common paths, misconfigurations, or specific CVEs.\"\n    },\n    {\n      \"technique_id\": \"T1595.004\",\n      \"technique_name\": \"Active Scanning for Vulnerabilities: Automated Scanning of Web Applications (Directory Enumeration)\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The asymmetry in traffic volume (small request, large response) and the short duration suggest the source is enumerating directories or files on the web server to find accessible resources.\"\n    },\n    {\n      \"technique_id\": \"T1190\",\n      \"technique_name\": \"Exploit Public-Facing Application\",\n      \"tactic\": \"Initial Access\",\n      \"reason\": \"If the automated scanning is specifically targeting known vulnerabilities in public-facing applications to gain initial access, this technique applies. The opportunistic nature of the traffic supports the use of exploit frameworks that probe for and attempt to leverage public vulnerabilities.\"\n    }\n  ]\n}",
+   "tokens": 1469
+  }
+ ],
+ "group_id": "g015"
+}

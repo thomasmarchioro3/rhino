@@ -1,0 +1,45 @@
+{
+ "behavior": {
+  "attributes": {
+   "source": "172.16.0.1",
+   "destination": "192.168.10.50",
+   "destination_port": "1001 distinct ports (including 80, 21, 22, 443, 445, etc.)",
+   "service": "Multiple services (HTTP, FTP, SSH, HTTPS, SMB, NFS, Oracle, PostgreSQL)",
+   "protocol": "TCP/UDP/ICMP",
+   "key_protocol_features": [
+    "SYN flag present in 99.9% of flows",
+    "RST flag present in 99.5% of flows",
+    "FIN flag present in 0.6% of flows",
+    "ACK flag present in 99.9% of flows",
+    "Forward direction contains almost exclusively single packets (mean 1.083) with zero payload (median 0 bytes)",
+    "Reverse direction contains larger payloads (mean 30.8 bytes, max 11600 bytes)",
+    "99.4% of flows contain no payload"
+   ],
+   "volume_features": {
+    "total_flows": 31816,
+    "distinct_destinations_contacted": 1001,
+    "total_forward_bytes": 9350,
+    "total_reverse_bytes": 980086,
+    "flows_per_minute": 360.1
+   },
+   "timing_features": {
+    "active_span_seconds": 5301.1,
+    "mean_inter_flow_gap_s": 0.1666,
+    "median_inter_flow_gap_s": 0.000145,
+    "p95_inter_flow_gap_s": 0.00277,
+    "max_inter_flow_gap_s": 2145.0,
+    "mean_flow_duration_s": 0.02168,
+    "median_flow_duration_s": 3.2e-05
+   }
+  },
+  "description": "The traffic originates from a single source IP (172.16.0.1) targeting a specific destination IP (192.168.10.50) across 1,001 distinct destination ports over a span of approximately 53 minutes. The behavior is characterized by a high-volume port scan where the initiator sends connection initiation packets (SYN) to hundreds of different services. The traffic exhibits extreme asymmetry: the forward direction (initiator to target) consists almost entirely of single-packet probes with zero payload, while the reverse direction contains significantly larger responses (up to 11.6 KB). The TCP flags indicate that nearly all flows are initiated with SYN and terminated or rejected with RST, suggesting the target services are either closed, filtered, or actively rejecting the connection attempts rather than establishing a session. The timing statistics show a high rate of activity (360 flows/minute) with very short inter-flow gaps (median 0.145ms), indicating rapid sequential probing. This pattern is consistent with an automated network reconnaissance scan attempting to enumerate open ports and services on the target host."
+ },
+ "trace": [
+  {
+   "stage": "abstraction",
+   "prompt": "Below is a compressed summary of a group of network flows that an upstream NIDS has\nflagged as malicious. The flows share the same source IP, destination IP, destination port and\ntransport protocol (or, for a scanning source, the same source IP).\n\nFlow summary:\n{\n \"src_ip\": \"172.16.0.1\",\n \"dst_ip\": \"192.168.10.50\",\n \"dst_port\": \"1001 distinct ports\",\n \"protocol\": \"TCP/UDP/ICMP/0\",\n \"service\": \"multiple\",\n \"num_flows\": 31816,\n \"distinct_src_ports\": 9612,\n \"first_seen\": \"16:55:32\",\n \"last_seen\": \"18:23:53\",\n \"active_span_s\": 5301.1,\n \"flows_per_minute\": 360.1,\n \"inter_flow_gap_s\": {\n  \"mean\": 0.1666,\n  \"median\": 0.000145,\n  \"p95\": 0.00277,\n  \"max\": 2145.0,\n  \"cv\": 80.32\n },\n \"flow_duration_s\": {\n  \"mean\": 0.02168,\n  \"median\": 3.2e-05,\n  \"p95\": 0.000132,\n  \"max\": 107.3\n },\n \"fwd_packets_per_flow\": {\n  \"mean\": 1.083,\n  \"median\": 1.0,\n  \"p95\": 1.0,\n  \"max\": 120.0\n },\n \"bwd_packets_per_flow\": {\n  \"mean\": 1.022,\n  \"median\": 1.0,\n  \"p95\": 1.0,\n  \"max\": 7.0\n },\n \"fwd_bytes_per_flow\": {\n  \"mean\": 0.2939,\n  \"median\": 0.0,\n  \"p95\": 0.0,\n  \"max\": 168.0\n },\n \"bwd_bytes_per_flow\": {\n  \"mean\": 30.8,\n  \"median\": 0.0,\n  \"p95\": 0.0,\n  \"max\": 11600.0\n },\n \"total_fwd_bytes\": 9350,\n \"total_bwd_bytes\": 980086,\n \"flows_without_response_pct\": 0.0,\n \"flows_without_payload_pct\": 99.4,\n \"tcp_flags_pct_of_flows\": {\n  \"FIN\": 0.6,\n  \"SYN\": 99.9,\n  \"RST\": 99.5,\n  \"PSH\": 0.6,\n  \"ACK\": 99.9,\n  \"URG\": 0.0\n },\n \"scan_context\": {\n  \"distinct_destinations_contacted\": 1001,\n  \"distinct_dst_ports\": 1001,\n  \"flows_before_filter\": 159066,\n  \"repetitive_flows_filtered_out\": 127250,\n  \"most_contacted_ports\": {\n   \"80\": 303,\n   \"21\": 244,\n   \"22\": 243,\n   \"443\": 240,\n   \"444\": 210,\n   \"139\": 197,\n   \"445\": 179,\n   \"1272\": 160,\n   \"1113\": 160,\n   \"3784\": 160,\n   \"9040\": 160,\n   \"5432\": 160,\n   \"1600\": 160,\n   \"1521\": 160,\n   \"21571\": 160\n  }\n },\n \"sampled_flow_shapes\": {\n  \"sample_size\": 96,\n  \"most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share\": {\n   \"(1, 1, 0, 0)\": \"98%\",\n   \"(2, 1, 0, 0)\": \"1%\",\n   \"(3, 1, 0, 0)\": \"1%\"\n  }\n }\n}\n\nField notes: \"fwd\" is the direction from the source (the connection initiator) to the\ndestination, \"bwd\" the reverse direction. Durations and gaps are in seconds. \"*_per_flow\" fields are\nstatistics over the flows of the group. \"tcp_flags_pct_of_flows\" is the share of flows in which each\nflag was seen. \"sampled_flow_shapes\" lists the most common per-flow packet/byte patterns in a random\nsample of the group. \"scan_context\", if present, describes a source that contacted many destinations;\nits most repetitive probe flows were filtered out before summarizing.\n\nAnalyze the summary from a network-security perspective and produce two outputs:\n1. \"attributes\": a structured enumeration of the key attributes: source, destination, destination\n   port and service, protocol, and lists of the key protocol features and of the volume and timing\n   features.\n2. \"description\": a free-form behavioral description. Cover traffic directionality (who initiates,\n   who answers, asymmetries between the two directions), temporal patterns (rate, burstiness,\n   periodicity, session lengths), and protocol-specific semantics (what the packet and byte patterns\n   and TCP flags imply about the application-layer exchange). Explain what activity this behavior\n   most plausibly reflects.\n\nDescribe only what the evidence supports. Do not cite MITRE ATT&CK identifiers.\nReturn JSON: {\"attributes\": {...}, \"description\": \"...\"}",
+   "response": "{\n  \"attributes\": {\n    \"source\": \"172.16.0.1\",\n    \"destination\": \"192.168.10.50\",\n    \"destination_port\": \"1001 distinct ports (including 80, 21, 22, 443, 445, etc.)\",\n    \"service\": \"Multiple services (HTTP, FTP, SSH, HTTPS, SMB, NFS, Oracle, PostgreSQL)\",\n    \"protocol\": \"TCP/UDP/ICMP\",\n    \"key_protocol_features\": [\n      \"SYN flag present in 99.9% of flows\",\n      \"RST flag present in 99.5% of flows\",\n      \"FIN flag present in 0.6% of flows\",\n      \"ACK flag present in 99.9% of flows\",\n      \"Forward direction contains almost exclusively single packets (mean 1.083) with zero payload (median 0 bytes)\",\n      \"Reverse direction contains larger payloads (mean 30.8 bytes, max 11600 bytes)\",\n      \"99.4% of flows contain no payload\"\n    ],\n    \"volume_features\": {\n      \"total_flows\": 31816,\n      \"distinct_destinations_contacted\": 1001,\n      \"total_forward_bytes\": 9350,\n      \"total_reverse_bytes\": 980086,\n      \"flows_per_minute\": 360.1\n    },\n    \"timing_features\": {\n      \"active_span_seconds\": 5301.1,\n      \"mean_inter_flow_gap_s\": 0.1666,\n      \"median_inter_flow_gap_s\": 0.000145,\n      \"p95_inter_flow_gap_s\": 0.00277,\n      \"max_inter_flow_gap_s\": 2145.0,\n      \"mean_flow_duration_s\": 0.02168,\n      \"median_flow_duration_s\": 3.2e-05\n    }\n  },\n  \"description\": \"The traffic originates from a single source IP (172.16.0.1) targeting a specific destination IP (192.168.10.50) across 1,001 distinct destination ports over a span of approximately 53 minutes. The behavior is characterized by a high-volume port scan where the initiator sends connection initiation packets (SYN) to hundreds of different services. The traffic exhibits extreme asymmetry: the forward direction (initiator to target) consists almost entirely of single-packet probes with zero payload, while the reverse direction contains significantly larger responses (up to 11.6 KB). The TCP flags indicate that nearly all flows are initiated with SYN and terminated or rejected with RST, suggesting the target services are either closed, filtered, or actively rejecting the connection attempts rather than establishing a session. The timing statistics show a high rate of activity (360 flows/minute) with very short inter-flow gaps (median 0.145ms), indicating rapid sequential probing. This pattern is consistent with an automated network reconnaissance scan attempting to enumerate open ports and services on the target host.\"\n}",
+   "tokens": 2176
+  }
+ ]
+}

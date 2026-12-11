@@ -1,0 +1,37 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1590",
+   "technique_name": "Spidering",
+   "tactic": "Collection",
+   "reason": "The traffic exhibits classic characteristics of an automated web crawler: short-lived connections, consistent timing intervals, and asymmetric payload sizes (small requests, large HTML/script responses) from a single source to a specific HTTP port, indicating data harvesting.",
+   "official_name": "Gather Victim Network Information",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may gather information about the victim's networks that can be used during targeting. Information about networks may include a variety of details, including administrative data (ex: IP ranges, domain names, etc.) as well as specifics regarding its topology and operations. Adversaries may gather this information in various ways, such as direct collection actions via Active Scanning or Phishing for Information. Information about networks may also be exposed to adversaries via online or other accessible data sets (ex: Search Open Technical Databases). Gathering this information may reveal opportunities for other forms of reconnaissance (ex: Active Scanning or Search Open Websites/Do",
+   "error": "tactic 'Collection' is not a valid tactic for T1590; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1592",
+   "technique_name": "Reconnaissance",
+   "tactic": "Reconnaissance",
+   "reason": "The systematic probing of a single target IP on port 80 with repeated request-response cycles suggests the actor is mapping the web application's structure or enumerating available resources, which falls under reconnaissance.",
+   "official_name": "Gather Victim Host Information",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may gather information about the victim's hosts that can be used during targeting. Information about hosts may include a variety of details, including administrative data (ex: name, assigned IP, functionality, etc.) as well as specifics regarding its configuration (ex: operating system, language, etc.). Adversaries may gather this information in various ways, such as direct collection actions via Active Scanning or Phishing for Information. Adversaries may also compromise sites then include malicious content designed to collect host information from visitors. Information about hosts may also be exposed to adversaries via online or other accessible data sets (ex: Social Media or S",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"All flows contain SYN and ACK flags (indicating established connections)\",\n  \"All flows contain PSH flag (indicating data push)\",\n  \"All flows terminate with FIN flag (graceful connection close)\",\n  \"No RST or URG flags observed\",\n  \"Bidirectional payload exchange present in every flow\"\n ],\n \"volume_features\": {\n  \"total_flows\": 73,\n  \"avg_forward_packets\": 199.7,\n  \"avg_backward_packets\": 102.8,\n  \"avg_forward_bytes\": 42950.0,\n  \"avg_backward_bytes\": 70950.0,\n  \"total_forward_bytes\": 3135088,\n  \"total_backward_bytes\": 5179370\n },\n \"timing_features\": {\n  \"active_span_seconds\": 2413.5,\n  \"flows_per_minute\": 1.81,\n  \"mean_inter_flow_gap_seconds\": 33.52,\n  \"median_flow_duration_seconds\": 34.09,\n  \"max_flow_duration_seconds\": 35.45\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80 (HTTP). The session spans approximately 40 minutes with a low, steady rate of roughly 1.8 flows per minute. Each flow is short-lived, lasting between 33 and 35 seconds, with consistent inter-flow gaps averaging around 33-34 seconds. The traffic exhibits a distinct asymmetry: the reverse direction (destination to source) carries significantly more data (approx. 70KB average) than the forward direction (approx. 43KB average), suggesting the server is responding with larger payloads (e.g., HTML content, scripts, or images) while the client sends smaller requests. The TCP flags indicate a standard three-way handshake followed by data transfer and a graceful four-way termination for every connection. This pattern of repeated, short-lived connections to a single target on HTTP, where each session involves a request-response cycle with asymmetric payload sizes, is characteristic of an automated web crawler, spider, or bot harvesting content from the target server.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic analysis reveals a single source IP (172.16.0.1) initiating numerous short-lived TCP connections to a specific destination on port 80 (HTTP). The pattern of low, steady flow rates (~1.8 per minute), consistent inter-flow gaps, and asymmetric payload sizes (small requests, large responses) strongly indicates an automated web crawler or bot harvesting content from the target server. This behavior aligns with the MITRE ATT&CK tactic of 'Collection' (T1590), where the adversary uses a spider to collect data. Additionally, since this is flagged as malicious traffic in a security context, it implies the entity is likely an unauthorized actor or a compromised host performing reconnaissance/data exfiltration under the guise of crawling. Therefore, 'Reconnaissance' (T1592) via Spidering is also applicable if the intent is mapping the site structure for further exploitation. The specific technique 'Spidering' (T1590) covers the automated browsing aspect.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1590\",\n      \"technique_name\": \"Spidering\",\n      \"tactic\": \"Collection\",\n      \"reason\": \"The traffic exhibits classic characteristics of an automated web crawler: short-lived connections, consistent timing intervals, and asymmetric payload sizes (small requests, large HTML/script responses) from a single source to a specific HTTP port, indicating data harvesting.\"\n    },\n    {\n      \"technique_id\": \"T1592\",\n      \"technique_name\": \"Reconnaissance\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"The systematic probing of a single target IP on port 80 with repeated request-response cycles suggests the actor is mapping the web application's structure or enumerating available resources, which falls under reconnaissance.\"\n    }\n  ]\n}",
+   "tokens": 1212
+  }
+ ],
+ "group_id": "g014"
+}

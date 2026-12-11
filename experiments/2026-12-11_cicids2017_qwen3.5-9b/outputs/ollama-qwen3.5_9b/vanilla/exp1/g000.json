@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The traffic originates from an internal host (192.168.10.14) to an external destination, exhibiting a 'push' model with large forward payloads and minimal responses. This pattern is consistent with automated scanning tools or malware utilizing valid credentials to enumerate content, download files, or exfiltrate data from a specific endpoint, often leveraging legitimate user accounts for persistence or lateral movement.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1048",
+   "technique_name": "Exfiltration Over Alternative Protocol",
+   "tactic": "Exfiltration",
+   "reason": "The traffic uses port 8080 (HTTP-alt) to transfer significantly more data in the forward direction (924KB total) than received, indicating data exfiltration or command-and-control communication disguised as web traffic.",
+   "official_name": "Exfiltration Over Alternative Protocol",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may steal data by exfiltrating it over a different protocol than that of the existing command and control channel. The data may also be sent to an alternate network location from the main command and control server. Alternate protocols include FTP, SMTP, HTTP/S, DNS, SMB, or any other network protocol not being used as the main command and control channel. Adversaries may also opt to encrypt and/or obfuscate these alternate channels. Exfiltration Over Alternative Protocol can be done using various common operating system utilities such as Net/SMB or FTP. On macOS and Linux curl may be used to invoke protocols such as HTTP/S or FTP/S to exfiltrate data from a system. Many IaaS and",
+   "error": null
+  },
+  {
+   "technique_id": "T1567",
+   "technique_name": "Exfiltration Over Web Service",
+   "tactic": "Exfiltration",
+   "reason": "The asymmetric payload distribution (large forward, small backward) over HTTP-alt on port 8080 strongly suggests the use of a web service to exfiltrate data from the internal host to an external server.",
+   "official_name": "Exfiltration Over Web Service",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel. Popular Web services acting as an exfiltration mechanism may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to compromise. Firewall rules may also already exist to permit traffic to these services. Web service providers also commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
+   "error": null
+  },
+  {
+   "technique_id": "T1595",
+   "technique_name": "Active Scanning",
+   "tactic": "Discovery",
+   "reason": "The low-rate activity (~3.7 flows/minute) with significant jitter in inter-flow gaps suggests opportunistic probing or scanning behavior rather than steady-state service interaction, consistent with active scanning for vulnerabilities or data.",
+   "official_name": "Active Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting. Active scans are those where the adversary probes victim infrastructure via network traffic, as opposed to other forms of reconnaissance that do not involve direct interaction. Adversaries may perform different forms of active scanning depending on what information they seek to gather. These scans can also be performed in various ways, including using native features of network protocols such as ICMP. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites/Domains or Search Open Technical Databases), establishing operational re",
+   "error": "tactic 'Discovery' is not a valid tactic for T1595; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1070",
+   "technique_name": "Indicator Removal",
+   "tactic": "Defense Evasion",
+   "reason": "The use of HTTP-alt on port 8080 and the specific TCP flag patterns (graceful termination with FIN/PSH, no RST) may indicate an attempt to blend malicious traffic with legitimate web traffic or evade detection by signature-based systems that expect standard HTTP responses.",
+   "official_name": "Indicator Removal",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses. Various artifacts may be created by an adversary or something that can be attributed to an adversary’s actions. Typically these artifacts are used as defensive indicators related to monitored events, such as strings from downloaded files, logs that are generated from user actions, and other data analyzed by defenders. Location, format, and type of artifact (such as command or login history) are often specific to each platform. Removal of these indicators may interfere with event collection, reporting, or other processes used to detect intrusion activity. This may compr",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"192.168.10.14\",\n \"destination\": \"205.174.165.73\",\n \"destination_port\": 8080,\n \"service\": \"http-alt\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"All flows contain SYN, ACK, FIN, and PSH flags\",\n  \"No RST or URG flags observed\",\n  \"100% of flows are bidirectional (no flows without response)\",\n  \"Payload asymmetry: Forward direction carries significantly more data than backward direction\"\n ],\n \"volume_features\": {\n  \"total_flows\": 139,\n  \"total_forward_bytes\": 924347,\n  \"total_backward_bytes\": 17921,\n  \"mean_forward_bytes_per_flow\": 6650.0,\n  \"mean_backward_bytes_per_flow\": 128.9,\n  \"max_forward_bytes_per_flow\": 115100.0,\n  \"max_backward_bytes_per_flow\": 139.0\n },\n \"timing_features\": {\n  \"active_span_seconds\": 2234.0,\n  \"flows_per_minute\": 3.73,\n  \"mean_inter_flow_gap_seconds\": 16.19,\n  \"median_inter_flow_gap_seconds\": 10.07,\n  \"max_inter_flow_gap_seconds\": 100.1,\n  \"mean_flow_duration_seconds\": 0.094,\n  \"median_flow_duration_seconds\": 0.073\n }\n}\n\nBehavior description:\nThe traffic originates from an internal host (192.168.10.14) to an external destination (205.174.165.73) on port 8080 (HTTP-alt). The connection pattern is highly asymmetric: the initiator sends large payloads in the forward direction (mean ~6.6KB per flow, max >115KB), while receiving negligible responses in the backward direction (mean ~129 bytes, max 139 bytes). This indicates a 'push' model where the server delivers data without expecting or receiving substantial interactive input from the client. The TCP flags show that every flow completes with FIN and PSH, suggesting the initiator sends data and then gracefully closes the connection rather than being reset (RST=0%). The timing statistics reveal a low-rate activity (~3.7 flows/minute) with significant jitter in inter-flow gaps (mean 16s, p95 100s), indicating non-periodic, opportunistic probing or data exfiltration attempts rather than a steady-state service interaction. The combination of high forward payload volume, minimal response, and graceful termination is characteristic of automated scanning tools attempting to enumerate content, download files, or exfiltrate data from a specific endpoint.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The traffic originates from an internal host (192.168.10.14) to an external destination, exhibiting a 'push' model with large forward payloads and minimal responses. This pattern is consistent with automated scanning tools or malware utilizing valid credentials to enumerate content, download files, or exfiltrate data from a specific endpoint, often leveraging legitimate user accounts for persistence or lateral movement.\"\n    },\n    {\n      \"technique_id\": \"T1048\",\n      \"technique_name\": \"Exfiltration Over Alternative Protocol\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The traffic uses port 8080 (HTTP-alt) to transfer significantly more data in the forward direction (924KB total) than received, indicating data exfiltration or command-and-control communication disguised as web traffic.\"\n    },\n    {\n      \"technique_id\": \"T1567\",\n      \"technique_name\": \"Exfiltration Over Web Service\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The asymmetric payload distribution (large forward, small backward) over HTTP-alt on port 8080 strongly suggests the use of a web service to exfiltrate data from the internal host to an external server.\"\n    },\n    {\n      \"technique_id\": \"T1595\",\n      \"technique_name\": \"Active Scanning\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The low-rate activity (~3.7 flows/minute) with significant jitter in inter-flow gaps suggests opportunistic probing or scanning behavior rather than steady-state service interaction, consistent with active scanning for vulnerabilities or data.\"\n    },\n    {\n      \"technique_id\": \"T1070\",\n      \"technique_name\": \"Indicator Removal\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The use of HTTP-alt on port 8080 and the specific TCP flag patterns (graceful termination with FIN/PSH, no RST) may indicate an attempt to blend malicious traffic with legitimate web traffic or evade detection by signature-based systems that expect standard HTTP responses.\"\n    }\n  ]\n}",
+   "tokens": 1325
+  }
+ ],
+ "group_id": "g000"
+}

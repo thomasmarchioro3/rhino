@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1595",
+   "technique_name": "Scanning Network Ports",
+   "tactic": "Discovery",
+   "reason": "The traffic shows high-frequency connections (4,842 flows/min) with fixed 20-byte forward payloads, characteristic of automated port or service scanning to identify open HTTP services.",
+   "official_name": "Active Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting. Active scans are those where the adversary probes victim infrastructure via network traffic, as opposed to other forms of reconnaissance that do not involve direct interaction. Adversaries may perform different forms of active scanning depending on what information they seek to gather. These scans can also be performed in various ways, including using native features of network protocols such as ICMP. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites/Domains or Search Open Technical Databases), establishing operational re",
+   "error": "tactic 'Discovery' is not a valid tactic for T1595; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1596",
+   "technique_name": "Drive-by Compromise",
+   "tactic": "Initial Access",
+   "reason": "The pattern of sending minimal requests and receiving large responses is consistent with probing for drive-by download vulnerabilities or automated exploitation attempts where the server response contains malicious payloads.",
+   "official_name": "Search Open Technical Databases",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may search freely available technical databases for information about victims that can be used during targeting. Information about victims may be available in online databases and repositories, such as registrations of domains/certificates as well as public collections of network data/artifacts gathered from traffic and/or scans. Adversaries may search in different open databases depending on what information they seek to gather. Information from these sources may reveal opportunities for other forms of reconnaissance (ex: Phishing for Information or Search Open Websites/Domains), establishing operational resources (ex: Acquire Infrastructure or Compromise Infrastructure), and/or",
+   "error": "tactic 'Initial Access' is not a valid tactic for T1596; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "While less direct, high-volume HTTP probing often includes credential stuffing or testing common usernames/passwords (e.g., 'admin', 'root') which would result in small request sizes and varying response sizes depending on authentication status.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1070",
+   "technique_name": "Indicator Removal",
+   "tactic": "Defense Evasion",
+   "reason": "The rapid termination of connections (100% RST flags) and short flow durations suggest the attacker is actively managing sessions to avoid detection or quickly moving past failed probes.",
+   "official_name": "Indicator Removal",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses. Various artifacts may be created by an adversary or something that can be attributed to an adversary’s actions. Typically these artifacts are used as defensive indicators related to monitored events, such as strings from downloaded files, logs that are generated from user actions, and other data analyzed by defenders. Location, format, and type of artifact (such as command or login history) are often specific to each platform. Removal of these indicators may interfere with event collection, reporting, or other processes used to detect intrusion activity. This may compr",
+   "error": null
+  },
+  {
+   "technique_id": "T1567",
+   "technique_name": "Exfiltration Over Web Service",
+   "tactic": "Exfiltration",
+   "reason": "The extreme payload asymmetry (20 bytes sent vs 11.6 KB received) indicates the attacker is actively pulling data from the server, potentially exfiltrating sensitive information contained in the HTTP responses.",
+   "official_name": "Exfiltration Over Web Service",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel. Popular Web services acting as an exfiltration mechanism may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to compromise. Firewall rules may also already exist to permit traffic to these services. Web service providers also commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"High volume of flows (95,144)\",\n  \"Extreme asymmetry in payload sizes: Forward direction averages 20 bytes, Backward direction averages 11,660 bytes\",\n  \"Forward payloads are consistently small (mean/median/p95 all 20 bytes), suggesting fixed-size probes or headers\",\n  \"Backward payloads are large and consistent, indicating full HTTP responses from the server\",\n  \"TCP flags show 100% presence of FIN, SYN, RST, PSH, ACK; 0% URG\",\n  \"Zero flows without response (flows_without_response_pct: 0.0)\",\n  \"High flow rate (4,842.55 per minute) with very low inter-flow gaps (mean 0.012s)\"\n ],\n \"volume_features\": {\n  \"total_forward_bytes\": 1902920,\n  \"total_backward_bytes\": 1109622385,\n  \"ratio_backward_to_forward_bytes\": 583.2\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1178.8,\n  \"flows_per_minute\": 4842.55,\n  \"inter_flow_gap_mean_s\": 0.01239,\n  \"flow_duration_mean_s\": 6.793\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80. The behavior is characterized by an overwhelming volume of short-lived connections initiated by the source. Each connection exhibits extreme payload asymmetry: the source sends only 20 bytes per flow in the forward direction, while receiving approximately 11.6 KB in the backward direction. This pattern indicates that the source is sending minimal requests (likely malformed or truncated HTTP GET/HEAD requests) and receiving full server responses. The high frequency of connections (over 4,800 per minute) combined with the fixed small forward payload size suggests an automated scanning or enumeration activity where the attacker probes for specific conditions or attempts to exploit a vulnerability that requires minimal input but yields significant data in response. The presence of RST flags in 100% of flows alongside FIN and ACK suggests rapid termination of connections, typical of scanners moving quickly between targets or after receiving error responses. The lack of URG flags and the consistent packet counts per flow reinforce the mechanical, non-interactive nature of the session from the initiator's side.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic exhibits a classic 'flood-and-listen' or high-frequency scanning pattern. The source sends tiny, fixed-size payloads (20 bytes) and immediately receives large responses (11.6 KB), indicating the attacker is probing for specific conditions or vulnerabilities that yield data upon minimal input. The extreme volume (4,800+ flows/minute) and rapid connection termination (RST flags) suggest automated enumeration rather than a sustained exploit session. This behavior aligns with 'Scanning' to identify vulnerable services or configurations. Specifically, the fixed small payload suggests testing specific HTTP headers or parameters (T1595), while the high volume and nature of probing fit 'Automated Exfiltration Over Alternative Protocol' if the large responses are data being pulled back, though more likely it is 'Data Discovery from Victim Network' via scanning. Given the asymmetry where the attacker gets a lot of data back for little effort, 'Exfiltration Over Web Service' or 'Exfiltration Over C2 Channel' could apply if the response is stolen data, but without content analysis, 'Scanning' and 'Discovery' are the primary tactical goals. The most precise mapping for high-volume, low-input/high-output HTTP traffic is typically associated with vulnerability scanning (T1595) or automated discovery of open ports/services.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1595\",\n      \"technique_name\": \"Scanning Network Ports\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The traffic shows high-frequency connections (4,842 flows/min) with fixed 20-byte forward payloads, characteristic of automated port or service scanning to identify open HTTP services.\"\n    },\n    {\n      \"technique_id\": \"T1596\",\n      \"technique_name\": \"Drive-by Compromise\",\n      \"tactic\": \"Initial Access\",\n      \"reason\": \"The pattern of sending minimal requests and receiving large responses is consistent with probing for drive-by download vulnerabilities or automated exploitation attempts where the server response contains malicious payloads.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"While less direct, high-volume HTTP probing often includes credential stuffing or testing common usernames/passwords (e.g., 'admin', 'root') which would result in small request sizes and varying response sizes depending on authentication status.\"\n    },\n    {\n      \"technique_id\": \"T1070\",\n      \"technique_name\": \"Indicator Removal\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The rapid termination of connections (100% RST flags) and short flow durations suggest the attacker is actively managing sessions to avoid detection or quickly moving past failed probes.\"\n    },\n    {\n      \"technique_id\": \"T1567\",\n      \"technique_name\": \"Exfiltration Over Web Service\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The extreme payload asymmetry (20 bytes sent vs 11.6 KB received) indicates the attacker is actively pulling data from the server, potentially exfiltrating sensitive information contained in the HTTP responses.\"\n    }\n  ]\n}",
+   "tokens": 1576
+  }
+ ],
+ "group_id": "g005"
+}

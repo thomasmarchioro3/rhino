@@ -1,0 +1,72 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1110",
+   "technique_name": "Brute Force",
+   "tactic": "Credential Access",
+   "reason": "The traffic targets SSH (port 22) with a high volume of distinct TCP flows (2,961) initiated from a single source to a specific destination. The description explicitly identifies this as an 'automated SSH brute-force attack or credential stuffing campaign,' where the attacker rapidly cycles through ephemeral ports to maintain a high rate of connection attempts for guessing credentials.",
+   "official_name": "Brute Force",
+   "official_tactics": [
+    "Credential Access"
+   ],
+   "official_description": "Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained. Without knowledge of the password for an account or set of accounts, an adversary may systematically guess the password using a repetitive or iterative mechanism. Brute forcing passwords can take place via interaction with a service that will check the validity of those credentials or offline against previously acquired credential data, such as password hashes. Brute forcing credentials may take place at various points during a breach. For example, adversaries may attempt to brute force access to Valid Accounts within a victim environment leveraging knowledge",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The successful establishment of bidirectional data exchange (ACK/PSH flags, significant byte counts) implies that the brute-force attempts are yielding valid credentials, allowing the attacker to authenticate and potentially establish persistence or execute commands on the target system.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1079",
+   "technique_name": "Unusual Service Detected",
+   "tactic": "Defense Evasion",
+   "reason": "The attacker is utilizing SSH (port 22) as a lateral movement or initial access vector. While SSH is a standard service, its use in this high-volume, automated context to bypass perimeter defenses and gain access represents the 'unusual' detection of a service being abused for malicious intent.",
+   "official_name": null,
+   "official_tactics": null,
+   "official_description": null,
+   "error": "technique ID 'T1079' does not exist in MITRE ATT&CK v17.1"
+  },
+  {
+   "technique_id": "T1095",
+   "technique_name": "Non-Application Layer Protocol",
+   "tactic": "Command and Control",
+   "reason": "The traffic analysis focuses on TCP flags (SYN, ACK, FIN) and flow statistics rather than specific payload content, indicating the attack relies on the underlying transport protocol mechanics to flood connections. This aligns with techniques that exploit non-application-layer features or raw protocol behaviors to evade signature-based detection.",
+   "official_name": "Non-Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may use an OSI non-application layer protocol for communication between host and C2 server or among infected hosts within a network. The list of possible protocols is extensive. Specific examples include use of network layer protocols, such as the Internet Control Message Protocol (ICMP), transport layer protocols, such as the User Datagram Protocol (UDP), session layer protocols, such as Socket Secure (SOCKS), as well as redirected/tunneled protocols, such as Serial over LAN (SOL). ICMP communication between hosts is one example. Because ICMP is part of the Internet Protocol Suite, it is required to be implemented by all IP-compatible hosts. However, it is not as commonly monito",
+   "error": null
+  },
+  {
+   "technique_id": "T1076",
+   "technique_name": "Remote Services",
+   "tactic": "Command and Control",
+   "reason": "The attack vector is explicitly the SSH service (port 22). The attacker is leveraging a remote administrative protocol to gain unauthorized access, which fits the definition of using Remote Services for initial access or command and control.",
+   "official_name": null,
+   "official_tactics": null,
+   "official_description": null,
+   "error": "technique ID 'T1076' does not exist in MITRE ATT&CK v17.1"
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 22,\n \"service\": \"ssh\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"SYN flag present in 100% of flows (connection initiation)\",\n  \"ACK and PSH flags present in 100% of flows (data transmission)\",\n  \"FIN flag present in 99.7% of flows (graceful termination)\",\n  \"RST flag present in 0.1% of flows\",\n  \"No URG flag observed\",\n  \"Zero flows without response (full bidirectional exchange)\"\n ],\n \"volume_features\": {\n  \"total_flows\": 2961,\n  \"distinct_source_ports\": 2960,\n  \"total_forward_bytes\": 5947328,\n  \"total_backward_bytes\": 8153280,\n  \"mean_packets_per_flow_fwd\": 22.16,\n  \"mean_packets_per_flow_bwd\": 32.94,\n  \"mean_bytes_per_flow_fwd\": 2009.0,\n  \"mean_bytes_per_flow_bwd\": 2754.0\n },\n \"timing_features\": {\n  \"active_span_seconds\": 6914.3,\n  \"flows_per_minute\": 25.69,\n  \"inter_flow_gap_mean_seconds\": 2.336,\n  \"inter_flow_gap_median_seconds\": 0.4987,\n  \"flow_duration_mean_seconds\": 12.29,\n  \"flow_duration_max_seconds\": 119.9\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 22 (SSH). The session involves 2,961 distinct TCP flows initiated by the source using unique ephemeral ports, indicating that the source is actively attempting to establish multiple connections or maintaining many concurrent sessions with the same destination. The traffic exhibits a high volume of bidirectional data exchange, with the reverse direction (bwd) containing slightly more packets and bytes than the forward direction, consistent with SSH protocol behavior where the server often sends larger responses (e.g., public keys, banner, or command output). The TCP flags indicate standard connection lifecycle management: every flow initiates with a SYN, transmits data with ACK/PSH, and terminates gracefully with FIN in nearly all cases. The timing characteristics show a sustained activity period of approximately 19 minutes with a steady rate of roughly 26 flows per minute and low inter-flow gaps (median under 0.5 seconds), suggesting either a rapid burst of connection attempts followed by sustained activity or a continuous stream of short-lived sessions. Given the high number of distinct source ports and the volume of data transferred, this pattern is most plausibly indicative of an automated SSH brute-force attack or credential stuffing campaign, where the attacker rapidly cycles through different ephemeral ports to maintain a high rate of connection attempts against the target SSH service.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1110\",\n      \"technique_name\": \"Brute Force\",\n      \"tactic\": \"Credential Access\",\n      \"reason\": \"The traffic targets SSH (port 22) with a high volume of distinct TCP flows (2,961) initiated from a single source to a specific destination. The description explicitly identifies this as an 'automated SSH brute-force attack or credential stuffing campaign,' where the attacker rapidly cycles through ephemeral ports to maintain a high rate of connection attempts for guessing credentials.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The successful establishment of bidirectional data exchange (ACK/PSH flags, significant byte counts) implies that the brute-force attempts are yielding valid credentials, allowing the attacker to authenticate and potentially establish persistence or execute commands on the target system.\"\n    },\n    {\n      \"technique_id\": \"T1079\",\n      \"technique_name\": \"Unusual Service Detected\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The attacker is utilizing SSH (port 22) as a lateral movement or initial access vector. While SSH is a standard service, its use in this high-volume, automated context to bypass perimeter defenses and gain access represents the 'unusual' detection of a service being abused for malicious intent.\"\n    },\n    {\n      \"technique_id\": \"T1095\",\n      \"technique_name\": \"Non-Application Layer Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The traffic analysis focuses on TCP flags (SYN, ACK, FIN) and flow statistics rather than specific payload content, indicating the attack relies on the underlying transport protocol mechanics to flood connections. This aligns with techniques that exploit non-application-layer features or raw protocol behaviors to evade signature-based detection.\"\n    },\n    {\n      \"technique_id\": \"T1076\",\n      \"technique_name\": \"Remote Services\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The attack vector is explicitly the SSH service (port 22). The attacker is leveraging a remote administrative protocol to gain unauthorized access, which fits the definition of using Remote Services for initial access or command and control.\"\n    }\n  ]\n}",
+   "tokens": 1401
+  }
+ ],
+ "group_id": "g013"
+}

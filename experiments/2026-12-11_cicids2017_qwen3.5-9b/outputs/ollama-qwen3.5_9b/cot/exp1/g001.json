@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1570",
+   "technique_name": "Exfiltration Over C2 Channel",
+   "tactic": "Exfiltration",
+   "reason": "The traffic shows a clear data transfer from an internal host to an external destination with high forward byte volume (mean 5.9KB) and minimal response, characteristic of sending stolen data back to a Command & Control server.",
+   "official_name": "Lateral Tool Transfer",
+   "official_tactics": [
+    "Lateral Movement"
+   ],
+   "official_description": "Adversaries may transfer tools or other files between systems in a compromised environment. Once brought into the victim environment (i.e., Ingress Tool Transfer) files may then be copied from one system to another to stage adversary tools or other files over the course of an operation. Adversaries may copy files between internal victim systems to support lateral movement using inherent file sharing protocols such as file sharing over SMB/Windows Admin Shares to connected network shares or with authenticated connections via Remote Desktop Protocol. Files can also be transferred using native or otherwise present tools on the victim system, such as scp, rsync, curl, sftp, and ftp. In some case",
+   "error": "tactic 'Exfiltration' is not a valid tactic for T1570; valid tactics: Lateral Movement"
+  },
+  {
+   "technique_id": "T1048",
+   "technique_name": "Exfiltration Over Alternative Protocol",
+   "tactic": "Exfiltration",
+   "reason": "The attacker is using HTTP/HTTPS (port 8080) to exfiltrate data, which is an alternative protocol often used to bypass security controls that focus on standard file transfer protocols like FTP or SMB.",
+   "official_name": "Exfiltration Over Alternative Protocol",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may steal data by exfiltrating it over a different protocol than that of the existing command and control channel. The data may also be sent to an alternate network location from the main command and control server. Alternate protocols include FTP, SMTP, HTTP/S, DNS, SMB, or any other network protocol not being used as the main command and control channel. Adversaries may also opt to encrypt and/or obfuscate these alternate channels. Exfiltration Over Alternative Protocol can be done using various common operating system utilities such as Net/SMB or FTP. On macOS and Linux curl may be used to invoke protocols such as HTTP/S or FTP/S to exfiltrate data from a system. Many IaaS and",
+   "error": null
+  },
+  {
+   "technique_id": "T1567",
+   "technique_name": "Exfiltration Over Web Service",
+   "tactic": "Exfiltration",
+   "reason": "The destination port 8080 and service 'http-alt' indicate the use of a web service or HTTP-based channel to push data out, matching the definition of exfiltration over a web service.",
+   "official_name": "Exfiltration Over Web Service",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel. Popular Web services acting as an exfiltration mechanism may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to compromise. Firewall rules may also already exist to permit traffic to these services. Web service providers also commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
+   "error": null
+  },
+  {
+   "technique_id": "T1562.003",
+   "technique_name": "Disable or Modify Tools",
+   "tactic": "Defense Evasion",
+   "reason": "While not a direct tool modification, the specific pattern of short-lived connections with explicit FIN flags and low flow rates suggests an attempt to evade DLP (Data Loss Prevention) systems that monitor for sustained high-volume transfers or connection anomalies.",
+   "official_name": "Impair Command History Logging",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may impair command history logging to hide commands they run on a compromised system. Various command interpreters keep track of the commands users type in their terminal so that users can retrace what they've done. On Linux and macOS, command history is tracked in a file pointed to by the environment variable HISTFILE. When a user logs off a system, this information is flushed to a file in the user's home directory called ~/.bash_history. The HISTCONTROL environment variable keeps track of what should be saved by the history command and eventually into the ~/.bash_history file when a user logs out. HISTCONTROL does not exist by default on macOS, but can be set by the user and wi",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The source IP 192.168.10.15 is an internal host initiating the exfiltration, implying a compromised account or system on that host is being used to execute the data transfer.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"192.168.10.15\",\n \"destination\": \"205.174.165.73\",\n \"destination_port\": 8080,\n \"service\": \"http-alt\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"All flows contain SYN, ACK, FIN, and PSH flags.\",\n  \"No RST (reset) flags observed.\",\n  \"No URG flags observed.\",\n  \"Forward direction carries significantly more data than backward direction.\"\n ],\n \"volume_features\": {\n  \"total_flows\": 220,\n  \"total_forward_bytes\": 1312504,\n  \"total_backward_bytes\": 28292,\n  \"forward_bytes_per_flow_mean\": 5966.0,\n  \"backward_bytes_per_flow_mean\": 128.6,\n  \"max_forward_bytes_per_flow\": 207900.0,\n  \"max_backward_bytes_per_flow\": 139.0\n },\n \"timing_features\": {\n  \"active_span_seconds\": 3303.5,\n  \"flows_per_minute\": 4.0,\n  \"inter_flow_gap_mean_seconds\": 15.08,\n  \"flow_duration_mean_seconds\": 0.09625,\n  \"flows_without_response_pct\": 0.0\n }\n}\n\nBehavior description:\nTraffic originates from an internal host (192.168.10.15) to an external destination (205.174.165.73) on port 8080. The connection pattern is highly asymmetric: the initiator sends large payloads in the forward direction (mean ~5.9 KB per flow, max ~208 KB), while the response from the destination is minimal (mean ~128 B per flow). Every flow includes a FIN flag, indicating that each session was explicitly closed by the initiator after sending data, and no RST flags were observed, suggesting connections were not abruptly terminated. The temporal pattern shows a low rate of approximately 4 flows per minute with an average gap of 15 seconds between flows, but with high variability (coefficient of variation 1.28) and bursts up to nearly 100 seconds apart. The flow durations are extremely short (mean < 0.1s), consistent with small data transfers followed immediately by a FIN. This behavior—initiating many short-lived connections to send substantial data without receiving significant responses, then closing the connection—is characteristic of a data exfiltration attempt or a 'slowloris'-style resource exhaustion attack where the attacker pushes data out and drops the connection before the server can respond or enforce rate limits.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic exhibits a classic 'data exfiltration over C2 channel' pattern. The internal host initiates connections to an external IP, sending large payloads (mean ~6KB, max ~208KB) while receiving negligible responses (<130B). Each connection is explicitly closed by the initiator immediately after sending data (FIN flag present, no RST), indicating a 'push' strategy to bypass rate limiting or detection. This asymmetry and volume transfer align with Exfiltration over Alternative Protocol (T1570) using HTTP/HTTPS (port 8080). The low flow rate (~4/min) suggests an attempt to evade DLP or anomaly detection thresholds, consistent with Data Encoded in Other Protocol (T1562.003 - though usually memory, the concept of encoding/hiding data applies here via protocol abuse) or more directly Exfiltration Over Unencrypted/Obfuscated Channel. However, the most direct mapping is T1570 (Exfiltration Over C2 Channel) and T1048 (Exfiltration Over Alternative Protocol). The behavior also resembles 'Slowloris' resource exhaustion if the goal was denial of service, but the large forward payload suggests data transfer is the primary goal. Therefore, Exfiltration techniques are prioritized.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1570\",\n      \"technique_name\": \"Exfiltration Over C2 Channel\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The traffic shows a clear data transfer from an internal host to an external destination with high forward byte volume (mean 5.9KB) and minimal response, characteristic of sending stolen data back to a Command & Control server.\"\n    },\n    {\n      \"technique_id\": \"T1048\",\n      \"technique_name\": \"Exfiltration Over Alternative Protocol\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The attacker is using HTTP/HTTPS (port 8080) to exfiltrate data, which is an alternative protocol often used to bypass security controls that focus on standard file transfer protocols like FTP or SMB.\"\n    },\n    {\n      \"technique_id\": \"T1567\",\n      \"technique_name\": \"Exfiltration Over Web Service\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The destination port 8080 and service 'http-alt' indicate the use of a web service or HTTP-based channel to push data out, matching the definition of exfiltration over a web service.\"\n    },\n    {\n      \"technique_id\": \"T1562.003\",\n      \"technique_name\": \"Disable or Modify Tools\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"While not a direct tool modification, the specific pattern of short-lived connections with explicit FIN flags and low flow rates suggests an attempt to evade DLP (Data Loss Prevention) systems that monitor for sustained high-volume transfers or connection anomalies.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The source IP 192.168.10.15 is an internal host initiating the exfiltration, implying a compromised account or system on that host is being used to execute the data transfer.\"\n    }\n  ]\n}",
+   "tokens": 1599
+  }
+ ],
+ "group_id": "g001"
+}

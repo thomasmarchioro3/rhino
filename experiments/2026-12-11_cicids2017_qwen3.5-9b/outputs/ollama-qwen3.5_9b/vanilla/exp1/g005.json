@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1046",
+   "technique_name": "Network Service Discovery",
+   "tactic": "Discovery",
+   "reason": "The traffic shows a high volume of short-lived connections (4,842 flows/min) with fixed 20-byte forward payloads and large backward responses. This pattern is characteristic of automated scanners sending minimal probes (e.g., malformed HTTP GET/HEAD or specific vulnerability checks) to enumerate services or vulnerabilities on the target host.",
+   "official_name": "Network Service Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. Common methods to acquire this information include port, vulnerability, and/or wordlist scans using tools that are brought onto a system. Within cloud environments, adversaries may attempt to discover services running on other cloud hosts. Additionally, if the cloud environment is connected to a on-premises environment, adversaries may be able to identify services running on non-cloud systems as well. Within macOS environments, adversaries may use the native Bonjour application to discover services runni",
+   "error": null
+  },
+  {
+   "technique_id": "T1595",
+   "technique_name": "Active Scanning",
+   "tactic": "Discovery",
+   "reason": "The extreme asymmetry in payload sizes (20 bytes sent vs 11.6 KB received) and the rapid connection rate indicate an active scanning operation where the attacker sends small requests to harvest server responses, likely for vulnerability enumeration or service fingerprinting.",
+   "official_name": "Active Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting. Active scans are those where the adversary probes victim infrastructure via network traffic, as opposed to other forms of reconnaissance that do not involve direct interaction. Adversaries may perform different forms of active scanning depending on what information they seek to gather. These scans can also be performed in various ways, including using native features of network protocols such as ICMP. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites/Domains or Search Open Technical Databases), establishing operational re",
+   "error": "tactic 'Discovery' is not a valid tactic for T1595; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1598",
+   "technique_name": "Automated Scanning Tool",
+   "tactic": "Discovery",
+   "reason": "The mechanical nature of the traffic, evidenced by consistent payload sizes, zero flows without response, and rapid connection termination (RST flags), strongly suggests the use of an automated scanning tool rather than manual interaction.",
+   "official_name": "Phishing for Information",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may send phishing messages to elicit sensitive information that can be used during targeting. Phishing for information is an attempt to trick targets into divulging information, frequently credentials or other actionable information. Phishing for information is different from Phishing in that the objective is gathering data from the victim rather than executing malicious code. All forms of phishing are electronically delivered social engineering. Phishing can be targeted, known as spearphishing. In spearphishing, a specific individual, company, or industry will be targeted by the adversary. More generally, adversaries can conduct non-targeted phishing, such as in mass credential ",
+   "error": "tactic 'Discovery' is not a valid tactic for T1598; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1083",
+   "technique_name": "Discovered User Account",
+   "tactic": "Discovery",
+   "reason": "While not explicitly visible in the raw byte count, scanning tools often probe for common usernames or attempt to exploit directory traversal/weak authentication. The high volume of requests suggests enumeration attempts which may include user account discovery.",
+   "official_name": "File and Directory Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "Adversaries may enumerate files and directories or may search in specific locations of a host or network share for certain information within a file system. Adversaries may use the information from File and Directory Discovery during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions. Many command shell utilities can be used to obtain this information. Examples include dir, tree, ls, find, and locate. Custom tools may also be used to gather file and directory information and interact with the Native API. Adversaries may also leverage a Network Device CLI on network devices to gather file and direc",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The large backward payloads (11.6 KB) relative to the tiny forward requests suggest the server is returning full content, potentially including directory listings or error messages containing usernames/passwords if the scanner is probing for weak credentials or misconfigured authentication endpoints.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"High volume of flows (95,144)\",\n  \"Extreme asymmetry in payload sizes: Forward direction averages 20 bytes, Backward direction averages 11,660 bytes\",\n  \"Forward payloads are consistently small (mean/median/p95 all 20 bytes), suggesting fixed-size probes or headers\",\n  \"Backward payloads are large and consistent, indicating full HTTP responses from the server\",\n  \"TCP flags show 100% presence of FIN, SYN, RST, PSH, ACK; 0% URG\",\n  \"Zero flows without response (flows_without_response_pct: 0.0)\",\n  \"High flow rate (4,842.55 per minute) with very low inter-flow gaps (mean 0.012s)\"\n ],\n \"volume_features\": {\n  \"total_forward_bytes\": 1902920,\n  \"total_backward_bytes\": 1109622385,\n  \"ratio_backward_to_forward_bytes\": 583.2\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1178.8,\n  \"flows_per_minute\": 4842.55,\n  \"inter_flow_gap_mean_s\": 0.01239,\n  \"flow_duration_mean_s\": 6.793\n }\n}\n\nBehavior description:\nThe traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80. The behavior is characterized by an overwhelming volume of short-lived connections initiated by the source. Each connection exhibits extreme payload asymmetry: the source sends only 20 bytes per flow in the forward direction, while receiving approximately 11.6 KB in the backward direction. This pattern indicates that the source is sending minimal requests (likely malformed or truncated HTTP GET/HEAD requests) and receiving full server responses. The high frequency of connections (over 4,800 per minute) combined with the fixed small forward payload size suggests an automated scanning or enumeration activity where the attacker probes for specific conditions or attempts to exploit a vulnerability that requires minimal input but yields significant data in response. The presence of RST flags in 100% of flows alongside FIN and ACK suggests rapid termination of connections, typical of scanners moving quickly between targets or after receiving error responses. The lack of URG flags and the consistent packet counts per flow reinforce the mechanical, non-interactive nature of the session from the initiator's side.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1046\",\n      \"technique_name\": \"Network Service Discovery\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The traffic shows a high volume of short-lived connections (4,842 flows/min) with fixed 20-byte forward payloads and large backward responses. This pattern is characteristic of automated scanners sending minimal probes (e.g., malformed HTTP GET/HEAD or specific vulnerability checks) to enumerate services or vulnerabilities on the target host.\"\n    },\n    {\n      \"technique_id\": \"T1595\",\n      \"technique_name\": \"Active Scanning\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The extreme asymmetry in payload sizes (20 bytes sent vs 11.6 KB received) and the rapid connection rate indicate an active scanning operation where the attacker sends small requests to harvest server responses, likely for vulnerability enumeration or service fingerprinting.\"\n    },\n    {\n      \"technique_id\": \"T1598\",\n      \"technique_name\": \"Automated Scanning Tool\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The mechanical nature of the traffic, evidenced by consistent payload sizes, zero flows without response, and rapid connection termination (RST flags), strongly suggests the use of an automated scanning tool rather than manual interaction.\"\n    },\n    {\n      \"technique_id\": \"T1083\",\n      \"technique_name\": \"Discovered User Account\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"While not explicitly visible in the raw byte count, scanning tools often probe for common usernames or attempt to exploit directory traversal/weak authentication. The high volume of requests suggests enumeration attempts which may include user account discovery.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The large backward payloads (11.6 KB) relative to the tiny forward requests suggest the server is returning full content, potentially including directory listings or error messages containing usernames/passwords if the scanner is probing for weak credentials or misconfigured authentication endpoints.\"\n    }\n  ]\n}",
+   "tokens": 1282
+  }
+ ],
+ "group_id": "g005"
+}

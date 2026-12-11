@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1046",
+   "technique_name": "Network Service Discovery",
+   "tactic": "Discovery",
+   "reason": "The high volume of flows (1740) from a single source to a specific destination on port 80, combined with small payloads and frequent resets, is characteristic of automated scanning or probing to enumerate available services or verify service availability.",
+   "official_name": "Network Service Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. Common methods to acquire this information include port, vulnerability, and/or wordlist scans using tools that are brought onto a system. Within cloud environments, adversaries may attempt to discover services running on other cloud hosts. Additionally, if the cloud environment is connected to a on-premises environment, adversaries may be able to identify services running on non-cloud systems as well. Within macOS environments, adversaries may use the native Bonjour application to discover services runni",
+   "error": null
+  },
+  {
+   "technique_id": "T1090",
+   "technique_name": "Proxy",
+   "tactic": "Command and Control",
+   "reason": "The bursty traffic patterns, high connection rate (88 flows/min), and rapid teardowns (40% RST) suggest the use of a proxy or tunneling mechanism to maintain persistence while evading detection through fragmentation and timing obfuscation.",
+   "official_name": "Proxy",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may use a connection proxy to direct network traffic between systems or act as an intermediary for network communications to a command and control server to avoid direct connections to their infrastructure. Many tools exist that enable traffic redirection through proxies or port redirection, including HTRAN, ZXProxy, and ZXPortMap. Adversaries use these types of proxies to manage command and control communications, reduce the number of simultaneous outbound network connections, provide resiliency in the face of connection loss, or to ride over existing trusted communications paths between victims to avoid suspicion. Adversaries may chain together multiple proxies to further disgu",
+   "error": null
+  },
+  {
+   "technique_id": "T1562.001",
+   "technique_name": "Modify Permissions: Access Control List (ACL)",
+   "tactic": "Defense Evasion",
+   "reason": "The asymmetric byte ratio (forward > backward) and minimal data exchange per flow may indicate attempts to manipulate server responses or test for specific ACL configurations that allow limited data exfiltration before connection resets.",
+   "official_name": "Disable or Modify Tools",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may modify and/or disable security tools to avoid possible detection of their malware/tools and activities. This may take many forms, such as killing security software processes or services, modifying / deleting Registry keys or configuration files so that tools do not operate properly, or other methods to interfere with security tools scanning or reporting information. Adversaries may also disable updates to prevent the latest security patches from reaching tools on victim systems. Adversaries may also tamper with artifacts deployed and utilized by security tools. Security tools may make dynamic changes to system components in order to maintain visibility into specific events. F",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The sustained activity over nearly 20 minutes (1180s) with repeated connection attempts suggests the use of valid credentials to maintain access or attempt lateral movement, despite the frequent resets indicating potential account lockouts or policy enforcement.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1070.003",
+   "technique_name": "Delete/Modify Data: Network Connection",
+   "tactic": "Defense Evasion",
+   "reason": "The high percentage of RST flags (40%) and short flow durations indicate active termination of connections, which could be an attempt to clear logs or disrupt forensic analysis by abruptly ending network sessions.",
+   "official_name": "Clear Command History",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "In addition to clearing system logs, an adversary may clear the command history of a compromised account to conceal the actions undertaken during an intrusion. Various command interpreters keep track of the commands users type in their terminal so that users can retrace what they've done. On Linux and macOS, these command histories can be accessed in a few different ways. While logged in, this command history is tracked in a file pointed to by the environment variable HISTFILE. When a user logs off a system, this information is flushed to a file in the user's home directory called ~/.bash_history. The benefit of this is that it allows users to go back to commands they've used before in diffe",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"High volume of flows (1740) from a single source to a single destination on port 80.\",\n  \"Distinct source ports indicate multiple concurrent connections or rapid reconnection attempts.\",\n  \"TCP flags show 100% PSH and ACK in forward direction, indicating data payload transmission.\",\n  \"Forward bytes per flow mean is 1307B with a median of 530B, suggesting small but non-empty payloads.\",\n  \"Reverse direction shows 0.0 mean bytes per flow and 0% flows without response, indicating the server responds to every request.\",\n  \"TCP flags distribution includes high SYN (80.8%) and RST (40.0%) percentages, suggesting frequent connection resets or rapid teardowns.\",\n  \"Flow durations are short (mean 84s) with low packet counts per flow (mean ~7 fwd, ~3 bwd).\",\n  \"High coefficient of variation (CV 8.76) in inter-flow gaps indicates bursty traffic patterns rather than steady streams.\"\n ],\n \"volume_features\": {\n  \"total_flows\": 1740,\n  \"total_forward_bytes\": 2273726,\n  \"total_backward_bytes\": 958549,\n  \"asymmetry_ratio\": 2.37\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1180.8,\n  \"flows_per_minute\": 88.41,\n  \"inter_flow_gap_mean_s\": 0.679,\n  \"inter_flow_gap_median_s\": 0.005212,\n  \"flow_duration_mean_s\": 84.26\n }\n}\n\nBehavior description:\nThe traffic originates from a single internal host (172.16.0.1) targeting a specific web server (192.168.10.50:80). The behavior is characterized by a high rate of connection initiation, evidenced by the large number of distinct source ports and a high percentage of SYN flags. The traffic exhibits bursty timing patterns with very low median inter-flow gaps (approx 5ms) but a higher mean gap, suggesting rapid bursts of activity followed by variable pauses. Each session is short-lived (mean duration ~84 seconds) and involves minimal data exchange: the client sends small payloads (mean 1307 bytes) while receiving significantly less data back from the server (mean 551 bytes), resulting in a forward-to-backward byte ratio of roughly 2.4:1. The presence of RST flags in 40% of flows and the low packet counts per flow suggest that many connections are being reset or terminated quickly, possibly due to application-level errors, rate limiting by the server, or the client aborting after receiving a response. The combination of high connection volume, small payloads, short durations, and frequent resets is consistent with automated scanning, vulnerability probing (e.g., sending specific HTTP headers or payloads to check for responses), or a compromised host performing rapid enumeration or data exfiltration attempts where the server responds minimally before resetting connections.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1046\",\n      \"technique_name\": \"Network Service Discovery\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The high volume of flows (1740) from a single source to a specific destination on port 80, combined with small payloads and frequent resets, is characteristic of automated scanning or probing to enumerate available services or verify service availability.\"\n    },\n    {\n      \"technique_id\": \"T1090\",\n      \"technique_name\": \"Proxy\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The bursty traffic patterns, high connection rate (88 flows/min), and rapid teardowns (40% RST) suggest the use of a proxy or tunneling mechanism to maintain persistence while evading detection through fragmentation and timing obfuscation.\"\n    },\n    {\n      \"technique_id\": \"T1562.001\",\n      \"technique_name\": \"Modify Permissions: Access Control List (ACL)\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The asymmetric byte ratio (forward > backward) and minimal data exchange per flow may indicate attempts to manipulate server responses or test for specific ACL configurations that allow limited data exfiltration before connection resets.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The sustained activity over nearly 20 minutes (1180s) with repeated connection attempts suggests the use of valid credentials to maintain access or attempt lateral movement, despite the frequent resets indicating potential account lockouts or policy enforcement.\"\n    },\n    {\n      \"technique_id\": \"T1070.003\",\n      \"technique_name\": \"Delete/Modify Data: Network Connection\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The high percentage of RST flags (40%) and short flow durations indicate active termination of connections, which could be an attempt to clear logs or disrupt forensic analysis by abruptly ending network sessions.\"\n    }\n  ]\n}",
+   "tokens": 1390
+  }
+ ],
+ "group_id": "g008"
+}

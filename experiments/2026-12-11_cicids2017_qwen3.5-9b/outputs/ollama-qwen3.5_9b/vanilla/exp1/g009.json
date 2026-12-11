@@ -1,0 +1,77 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1048",
+   "technique_name": "Exfiltration Over Alternative Protocol",
+   "tactic": "Exfiltration",
+   "reason": "The traffic shows a high volume of flows (3,859) from 172.16.0.1 to 192.168.10.50 on port 80 (HTTP) with significant forward payload (4.6MB) and near-zero reverse payload. This asymmetric pattern indicates data being pushed out of the internal network via HTTP, a common method for exfiltration when standard protocols are monitored or blocked.",
+   "official_name": "Exfiltration Over Alternative Protocol",
+   "official_tactics": [
+    "Exfiltration"
+   ],
+   "official_description": "Adversaries may steal data by exfiltrating it over a different protocol than that of the existing command and control channel. The data may also be sent to an alternate network location from the main command and control server. Alternate protocols include FTP, SMTP, HTTP/S, DNS, SMB, or any other network protocol not being used as the main command and control channel. Adversaries may also opt to encrypt and/or obfuscate these alternate channels. Exfiltration Over Alternative Protocol can be done using various common operating system utilities such as Net/SMB or FTP. On macOS and Linux curl may be used to invoke protocols such as HTTP/S or FTP/S to exfiltrate data from a system. Many IaaS and",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The source IP 172.16.0.1 is an internal address (172.16.x.x), suggesting a compromised host within the network rather than an external attacker. The behavior of pushing large payloads from this internal host implies that an account or process on this machine has been compromised and is being used to exfiltrate data.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1070",
+   "technique_name": "Indicator Removal",
+   "tactic": "Defense Evasion",
+   "reason": "The high frequency of TCP RST flags (52%) and the bursty nature of the flows suggest active connection termination or payload truncation. This behavior is consistent with an attacker attempting to evade detection by breaking up long-lived connections, resetting sessions upon suspicion, or overwhelming a server to cause errors that hide malicious payloads.",
+   "official_name": "Indicator Removal",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses. Various artifacts may be created by an adversary or something that can be attributed to an adversary’s actions. Typically these artifacts are used as defensive indicators related to monitored events, such as strings from downloaded files, logs that are generated from user actions, and other data analyzed by defenders. Location, format, and type of artifact (such as command or login history) are often specific to each platform. Removal of these indicators may interfere with event collection, reporting, or other processes used to detect intrusion activity. This may compr",
+   "error": null
+  },
+  {
+   "technique_id": "T1059",
+   "technique_name": "Command and Scripting Interpreter",
+   "tactic": "Execution",
+   "reason": "The volume of flows (3,859) over a short active span (1276 seconds) with bursty inter-arrival times suggests automated execution. This pattern is typical of scripts or malware executing commands to scrape data or initiate exfiltration loops, utilizing HTTP as the transport mechanism.",
+   "official_name": "Command and Scripting Interpreter",
+   "official_tactics": [
+    "Execution"
+   ],
+   "official_description": "Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries. These interfaces and languages provide ways of interacting with computer systems and are a common feature across many different platforms. Most systems come with some built-in command-line interface and scripting capabilities, for example, macOS and Linux distributions include some flavor of Unix Shell while Windows installations include the Windows Command Shell and PowerShell. There are also cross-platform interpreters such as Python, as well as those commonly associated with client applications such as JavaScript and Visual Basic. Adversaries may abuse these technologies in various ways as a m",
+   "error": null
+  },
+  {
+   "technique_id": "T1055",
+   "technique_name": "Process Injection",
+   "tactic": "Defense Evasion",
+   "reason": "While less direct evidence exists in raw flow stats, the combination of high-volume data transfer from an internal host with frequent resets could indicate a compromised process injecting code or utilizing hijacked resources to push data out, potentially masking the true origin of the traffic within the legitimate HTTP service.",
+   "official_name": "Process Injection",
+   "official_tactics": [
+    "Defense Evasion",
+    "Privilege Escalation"
+   ],
+   "official_description": "Adversaries may inject code into processes in order to evade process-based defenses as well as possibly elevate privileges. Process injection is a method of executing arbitrary code in the address space of a separate live process. Running code in the context of another process may allow access to the process's memory, system/network resources, and possibly elevated privileges. Execution via process injection may also evade detection from security products since the execution is masked under a legitimate process. There are many different ways to inject code into a process, many of which abuse legitimate functionalities. These implementations exist for every major OS but are typically platform",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"High volume of flows (3859) from a single source to a single destination on port 80.\",\n  \"Asymmetric traffic: Forward direction (source to dest) carries significantly more packets and bytes than the reverse direction.\",\n  \"Reverse direction shows near-zero payload in median cases (bwd_bytes_per_flow median 0.0).\",\n  \"TCP flags indicate persistent connections with data transfer (PSH, ACK present in 100% of flows), frequent resets (RST in 52%), and new connection attempts (SYN in 54%).\",\n  \"Flow durations are relatively long (mean 83.8s) compared to typical scanning probes.\",\n  \"Inter-flow gaps show high burstiness with a very low median gap (0.00036s) but a high mean (0.331s), suggesting rapid succession of flows within bursts.\"\n ],\n \"volume_features\": {\n  \"total_flows\": 3859,\n  \"total_forward_bytes\": 4657057,\n  \"total_backward_bytes\": 136689,\n  \"flows_per_minute\": 181.34\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1276.8,\n  \"mean_inter_flow_gap_s\": 0.331,\n  \"median_inter_flow_gap_s\": 0.00036,\n  \"max_inter_flow_gap_s\": 9.121,\n  \"mean_flow_duration_s\": 83.8\n }\n}\n\nBehavior description:\nThe traffic exhibits a high-volume, asymmetric pattern originating from 172.16.0.1 targeting 192.168.10.50 on HTTP port 80. The source initiates connections that result in substantial data transfer in the forward direction (mean ~1.2KB per flow) while the reverse direction is minimal or empty (median 0 bytes), indicating the destination is responding with data but not initiating significant traffic back. The presence of RST flags in over half the flows suggests frequent connection resets, possibly due to payload size limits, application errors, or active termination by the server. Despite the high flow count and bursty inter-arrival times (median gap near zero), individual sessions last nearly a minute on average, which is inconsistent with simple port scanning but consistent with automated data exfiltration, bulk scraping, or a compromised host pushing large payloads to an external listener that is struggling to handle the volume. The lack of payload in the reverse direction combined with high forward byte counts strongly points to one-way data transfer (exfiltration) or server-side error responses to massive client requests.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1048\",\n      \"technique_name\": \"Exfiltration Over Alternative Protocol\",\n      \"tactic\": \"Exfiltration\",\n      \"reason\": \"The traffic shows a high volume of flows (3,859) from 172.16.0.1 to 192.168.10.50 on port 80 (HTTP) with significant forward payload (4.6MB) and near-zero reverse payload. This asymmetric pattern indicates data being pushed out of the internal network via HTTP, a common method for exfiltration when standard protocols are monitored or blocked.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The source IP 172.16.0.1 is an internal address (172.16.x.x), suggesting a compromised host within the network rather than an external attacker. The behavior of pushing large payloads from this internal host implies that an account or process on this machine has been compromised and is being used to exfiltrate data.\"\n    },\n    {\n      \"technique_id\": \"T1070\",\n      \"technique_name\": \"Indicator Removal\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The high frequency of TCP RST flags (52%) and the bursty nature of the flows suggest active connection termination or payload truncation. This behavior is consistent with an attacker attempting to evade detection by breaking up long-lived connections, resetting sessions upon suspicion, or overwhelming a server to cause errors that hide malicious payloads.\"\n    },\n    {\n      \"technique_id\": \"T1059\",\n      \"technique_name\": \"Command and Scripting Interpreter\",\n      \"tactic\": \"Execution\",\n      \"reason\": \"The volume of flows (3,859) over a short active span (1276 seconds) with bursty inter-arrival times suggests automated execution. This pattern is typical of scripts or malware executing commands to scrape data or initiate exfiltration loops, utilizing HTTP as the transport mechanism.\"\n    },\n    {\n      \"technique_id\": \"T1055\",\n      \"technique_name\": \"Process Injection\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"While less direct evidence exists in raw flow stats, the combination of high-volume data transfer from an internal host with frequent resets could indicate a compromised process injecting code or utilizing hijacked resources to push data out, potentially masking the true origin of the traffic within the legitimate HTTP service.\"\n    }\n  ]\n}",
+   "tokens": 1412
+  }
+ ],
+ "group_id": "g009"
+}

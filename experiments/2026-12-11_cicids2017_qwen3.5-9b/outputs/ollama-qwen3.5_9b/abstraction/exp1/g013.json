@@ -1,0 +1,46 @@
+{
+ "behavior": {
+  "attributes": {
+   "source": "172.16.0.1",
+   "destination": "192.168.10.50",
+   "destination_port": 22,
+   "service": "ssh",
+   "protocol": "TCP",
+   "key_protocol_features": [
+    "SYN flag present in 100% of flows (connection initiation)",
+    "ACK and PSH flags present in 100% of flows (data transmission)",
+    "FIN flag present in 99.7% of flows (graceful termination)",
+    "RST flag present in 0.1% of flows",
+    "No URG flag observed",
+    "Zero flows without response (full bidirectional exchange)"
+   ],
+   "volume_features": {
+    "total_flows": 2961,
+    "distinct_source_ports": 2960,
+    "total_forward_bytes": 5947328,
+    "total_backward_bytes": 8153280,
+    "mean_packets_per_flow_fwd": 22.16,
+    "mean_packets_per_flow_bwd": 32.94,
+    "mean_bytes_per_flow_fwd": 2009.0,
+    "mean_bytes_per_flow_bwd": 2754.0
+   },
+   "timing_features": {
+    "active_span_seconds": 6914.3,
+    "flows_per_minute": 25.69,
+    "inter_flow_gap_mean_seconds": 2.336,
+    "inter_flow_gap_median_seconds": 0.4987,
+    "flow_duration_mean_seconds": 12.29,
+    "flow_duration_max_seconds": 119.9
+   }
+  },
+  "description": "The traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 22 (SSH). The session involves 2,961 distinct TCP flows initiated by the source using unique ephemeral ports, indicating that the source is actively attempting to establish multiple connections or maintaining many concurrent sessions with the same destination. The traffic exhibits a high volume of bidirectional data exchange, with the reverse direction (bwd) containing slightly more packets and bytes than the forward direction, consistent with SSH protocol behavior where the server often sends larger responses (e.g., public keys, banner, or command output). The TCP flags indicate standard connection lifecycle management: every flow initiates with a SYN, transmits data with ACK/PSH, and terminates gracefully with FIN in nearly all cases. The timing characteristics show a sustained activity period of approximately 19 minutes with a steady rate of roughly 26 flows per minute and low inter-flow gaps (median under 0.5 seconds), suggesting either a rapid burst of connection attempts followed by sustained activity or a continuous stream of short-lived sessions. Given the high number of distinct source ports and the volume of data transferred, this pattern is most plausibly indicative of an automated SSH brute-force attack or credential stuffing campaign, where the attacker rapidly cycles through different ephemeral ports to maintain a high rate of connection attempts against the target SSH service."
+ },
+ "trace": [
+  {
+   "stage": "abstraction",
+   "prompt": "Below is a compressed summary of a group of network flows that an upstream NIDS has\nflagged as malicious. The flows share the same source IP, destination IP, destination port and\ntransport protocol (or, for a scanning source, the same source IP).\n\nFlow summary:\n{\n \"src_ip\": \"172.16.0.1\",\n \"dst_ip\": \"192.168.10.50\",\n \"dst_port\": 22,\n \"protocol\": \"TCP\",\n \"service\": \"ssh\",\n \"num_flows\": 2961,\n \"distinct_src_ports\": 2960,\n \"first_seen\": \"17:09:01\",\n \"last_seen\": \"19:04:15\",\n \"active_span_s\": 6914.3,\n \"flows_per_minute\": 25.69,\n \"inter_flow_gap_s\": {\n  \"mean\": 2.336,\n  \"median\": 0.4987,\n  \"p95\": 4.471,\n  \"max\": 3175.0,\n  \"cv\": 24.99\n },\n \"flow_duration_s\": {\n  \"mean\": 12.29,\n  \"median\": 12.12,\n  \"p95\": 13.91,\n  \"max\": 119.9\n },\n \"fwd_packets_per_flow\": {\n  \"mean\": 22.16,\n  \"median\": 22.0,\n  \"p95\": 24.0,\n  \"max\": 34.0\n },\n \"bwd_packets_per_flow\": {\n  \"mean\": 32.94,\n  \"median\": 33.0,\n  \"p95\": 34.0,\n  \"max\": 44.0\n },\n \"fwd_bytes_per_flow\": {\n  \"mean\": 2009.0,\n  \"median\": 2008.0,\n  \"p95\": 2024.0,\n  \"max\": 3832.0\n },\n \"bwd_bytes_per_flow\": {\n  \"mean\": 2754.0,\n  \"median\": 2745.0,\n  \"p95\": 2745.0,\n  \"max\": 5673.0\n },\n \"total_fwd_bytes\": 5947328,\n \"total_bwd_bytes\": 8153280,\n \"flows_without_response_pct\": 0.0,\n \"flows_without_payload_pct\": 0.0,\n \"tcp_flags_pct_of_flows\": {\n  \"FIN\": 99.7,\n  \"SYN\": 100.0,\n  \"RST\": 0.1,\n  \"PSH\": 100.0,\n  \"ACK\": 100.0,\n  \"URG\": 0.0\n },\n \"sampled_flow_shapes\": {\n  \"sample_size\": 94,\n  \"most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share\": {\n   \"(22, 33, 2008, 2745)\": \"46%\",\n   \"(20, 32, 2008, 2745)\": \"9%\",\n   \"(21, 34, 2008, 2745)\": \"7%\",\n   \"(23, 33, 2008, 2745)\": \"7%\",\n   \"(24, 33, 2008, 2745)\": \"6%\"\n  }\n }\n}\n\nField notes: \"fwd\" is the direction from the source (the connection initiator) to the\ndestination, \"bwd\" the reverse direction. Durations and gaps are in seconds. \"*_per_flow\" fields are\nstatistics over the flows of the group. \"tcp_flags_pct_of_flows\" is the share of flows in which each\nflag was seen. \"sampled_flow_shapes\" lists the most common per-flow packet/byte patterns in a random\nsample of the group. \"scan_context\", if present, describes a source that contacted many destinations;\nits most repetitive probe flows were filtered out before summarizing.\n\nAnalyze the summary from a network-security perspective and produce two outputs:\n1. \"attributes\": a structured enumeration of the key attributes: source, destination, destination\n   port and service, protocol, and lists of the key protocol features and of the volume and timing\n   features.\n2. \"description\": a free-form behavioral description. Cover traffic directionality (who initiates,\n   who answers, asymmetries between the two directions), temporal patterns (rate, burstiness,\n   periodicity, session lengths), and protocol-specific semantics (what the packet and byte patterns\n   and TCP flags imply about the application-layer exchange). Explain what activity this behavior\n   most plausibly reflects.\n\nDescribe only what the evidence supports. Do not cite MITRE ATT&CK identifiers.\nReturn JSON: {\"attributes\": {...}, \"description\": \"...\"}",
+   "response": "{\n  \"attributes\": {\n    \"source\": \"172.16.0.1\",\n    \"destination\": \"192.168.10.50\",\n    \"destination_port\": 22,\n    \"service\": \"ssh\",\n    \"protocol\": \"TCP\",\n    \"key_protocol_features\": [\n      \"SYN flag present in 100% of flows (connection initiation)\",\n      \"ACK and PSH flags present in 100% of flows (data transmission)\",\n      \"FIN flag present in 99.7% of flows (graceful termination)\",\n      \"RST flag present in 0.1% of flows\",\n      \"No URG flag observed\",\n      \"Zero flows without response (full bidirectional exchange)\"\n    ],\n    \"volume_features\": {\n      \"total_flows\": 2961,\n      \"distinct_source_ports\": 2960,\n      \"total_forward_bytes\": 5947328,\n      \"total_backward_bytes\": 8153280,\n      \"mean_packets_per_flow_fwd\": 22.16,\n      \"mean_packets_per_flow_bwd\": 32.94,\n      \"mean_bytes_per_flow_fwd\": 2009.0,\n      \"mean_bytes_per_flow_bwd\": 2754.0\n    },\n    \"timing_features\": {\n      \"active_span_seconds\": 6914.3,\n      \"flows_per_minute\": 25.69,\n      \"inter_flow_gap_mean_seconds\": 2.336,\n      \"inter_flow_gap_median_seconds\": 0.4987,\n      \"flow_duration_mean_seconds\": 12.29,\n      \"flow_duration_max_seconds\": 119.9\n    }\n  },\n  \"description\": \"The traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 22 (SSH). The session involves 2,961 distinct TCP flows initiated by the source using unique ephemeral ports, indicating that the source is actively attempting to establish multiple connections or maintaining many concurrent sessions with the same destination. The traffic exhibits a high volume of bidirectional data exchange, with the reverse direction (bwd) containing slightly more packets and bytes than the forward direction, consistent with SSH protocol behavior where the server often sends larger responses (e.g., public keys, banner, or command output). The TCP flags indicate standard connection lifecycle management: every flow initiates with a SYN, transmits data with ACK/PSH, and terminates gracefully with FIN in nearly all cases. The timing characteristics show a sustained activity period of approximately 19 minutes with a steady rate of roughly 26 flows per minute and low inter-flow gaps (median under 0.5 seconds), suggesting either a rapid burst of connection attempts followed by sustained activity or a continuous stream of short-lived sessions. Given the high number of distinct source ports and the volume of data transferred, this pattern is most plausibly indicative of an automated SSH brute-force attack or credential stuffing campaign, where the attacker rapidly cycles through different ephemeral ports to maintain a high rate of connection attempts against the target SSH service.\"\n}",
+   "tokens": 1990
+  }
+ ]
+}

@@ -1,0 +1,1400 @@
+[
+ {
+  "label": "Botnet",
+  "category": "Botnet",
+  "technique": "T1071",
+  "tactic": "Command and Control",
+  "n_flows": 139,
+  "n_raw_flows": 139,
+  "summary": {
+   "src_ip": "192.168.10.14",
+   "dst_ip": "205.174.165.73",
+   "dst_port": 8080,
+   "protocol": "TCP",
+   "service": "http-alt",
+   "num_flows": 139,
+   "distinct_src_ports": 139,
+   "first_seen": "13:24:28",
+   "last_seen": "14:01:42",
+   "active_span_s": 2234.0,
+   "flows_per_minute": 3.73,
+   "inter_flow_gap_s": {
+    "mean": 16.19,
+    "median": 10.07,
+    "p95": 100.1,
+    "max": 100.1,
+    "cv": 1.54
+   },
+   "flow_duration_s": {
+    "mean": 0.09373,
+    "median": 0.07313,
+    "p95": 0.2102,
+    "max": 0.4095
+   },
+   "fwd_packets_per_flow": {
+    "mean": 6.64,
+    "median": 5.0,
+    "p95": 24.3,
+    "max": 29.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 7.094,
+    "median": 4.0,
+    "p95": 35.3,
+    "max": 55.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 6650.0,
+    "median": 195.0,
+    "p95": 70300.0,
+    "max": 115100.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 128.9,
+    "median": 128.0,
+    "p95": 139.0,
+    "max": 139.0
+   },
+   "total_fwd_bytes": 924347,
+   "total_bwd_bytes": 17921,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 0.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 58,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(5, 4, 195, 128)": "76%",
+     "(6, 5, 195, 139)": "9%",
+     "(6, 5, 195, 131)": "5%",
+     "(28, 52, 100070, 128)": "3%",
+     "(6, 5, 195, 135)": "2%"
+    }
+   }
+  },
+  "id": "g000"
+ },
+ {
+  "label": "Botnet",
+  "category": "Botnet",
+  "technique": "T1071",
+  "tactic": "Command and Control",
+  "n_flows": 220,
+  "n_raw_flows": 220,
+  "summary": {
+   "src_ip": "192.168.10.15",
+   "dst_ip": "205.174.165.73",
+   "dst_port": 8080,
+   "protocol": "TCP",
+   "service": "http-alt",
+   "num_flows": 220,
+   "distinct_src_ports": 220,
+   "first_seen": "13:06:54",
+   "last_seen": "14:01:58",
+   "active_span_s": 3303.5,
+   "flows_per_minute": 4.0,
+   "inter_flow_gap_s": {
+    "mean": 15.08,
+    "median": 10.06,
+    "p95": 75.8,
+    "max": 97.94,
+    "cv": 1.28
+   },
+   "flow_duration_s": {
+    "mean": 0.09625,
+    "median": 0.07489,
+    "p95": 0.2109,
+    "max": 0.7161
+   },
+   "fwd_packets_per_flow": {
+    "mean": 6.127,
+    "median": 5.0,
+    "p95": 6.0,
+    "max": 38.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 6.259,
+    "median": 4.0,
+    "p95": 5.0,
+    "max": 82.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 5966.0,
+    "median": 195.0,
+    "p95": 1161.0,
+    "max": 207900.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 128.6,
+    "median": 128.0,
+    "p95": 131.2,
+    "max": 139.0
+   },
+   "total_fwd_bytes": 1312504,
+   "total_bwd_bytes": 28292,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 0.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 68,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(5, 4, 195, 128)": "84%",
+     "(6, 5, 195, 139)": "6%",
+     "(5, 4, 1041, 128)": "1%",
+     "(6, 5, 195, 131)": "1%",
+     "(6, 5, 195, 135)": "1%"
+    }
+   }
+  },
+  "id": "g001"
+ },
+ {
+  "label": "Botnet",
+  "category": "Botnet",
+  "technique": "T1071",
+  "tactic": "Command and Control",
+  "n_flows": 109,
+  "n_raw_flows": 109,
+  "summary": {
+   "src_ip": "192.168.10.5",
+   "dst_ip": "205.174.165.73",
+   "dst_port": 8080,
+   "protocol": "TCP",
+   "service": "http-alt",
+   "num_flows": 109,
+   "distinct_src_ports": 109,
+   "first_seen": "13:29:00",
+   "last_seen": "14:01:43",
+   "active_span_s": 1963.0,
+   "flows_per_minute": 3.33,
+   "inter_flow_gap_s": {
+    "mean": 18.18,
+    "median": 10.07,
+    "p95": 100.1,
+    "max": 100.1,
+    "cv": 1.53
+   },
+   "flow_duration_s": {
+    "mean": 0.1016,
+    "median": 0.07415,
+    "p95": 0.2167,
+    "max": 0.3485
+   },
+   "fwd_packets_per_flow": {
+    "mean": 6.908,
+    "median": 5.0,
+    "p95": 28.2,
+    "max": 34.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 7.872,
+    "median": 4.0,
+    "p95": 49.2,
+    "max": 69.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 8839.0,
+    "median": 196.0,
+    "p95": 98260.0,
+    "max": 146700.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 129.0,
+    "median": 128.0,
+    "p95": 139.0,
+    "max": 139.0
+   },
+   "total_fwd_bytes": 963503,
+   "total_bwd_bytes": 14059,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 0.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 52,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(5, 4, 196, 128)": "77%",
+     "(6, 5, 196, 139)": "8%",
+     "(5, 4, 840, 128)": "4%",
+     "(6, 5, 196, 131)": "4%",
+     "(29, 55, 109690, 128)": "2%"
+    }
+   }
+  },
+  "id": "g002"
+ },
+ {
+  "label": "Botnet",
+  "category": "Botnet",
+  "technique": "T1071",
+  "tactic": "Command and Control",
+  "n_flows": 117,
+  "n_raw_flows": 117,
+  "summary": {
+   "src_ip": "192.168.10.8",
+   "dst_ip": "205.174.165.73",
+   "dst_port": 8080,
+   "protocol": "TCP",
+   "service": "http-alt",
+   "num_flows": 117,
+   "distinct_src_ports": 117,
+   "first_seen": "13:36:10",
+   "last_seen": "14:02:02",
+   "active_span_s": 1551.9,
+   "flows_per_minute": 4.52,
+   "inter_flow_gap_s": {
+    "mean": 13.38,
+    "median": 10.08,
+    "p95": 74.31,
+    "max": 76.11,
+    "cv": 1.33
+   },
+   "flow_duration_s": {
+    "mean": 0.0972,
+    "median": 0.08209,
+    "p95": 0.2217,
+    "max": 0.2856
+   },
+   "fwd_packets_per_flow": {
+    "mean": 6.068,
+    "median": 5.0,
+    "p95": 8.8,
+    "max": 34.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 5.547,
+    "median": 4.0,
+    "p95": 8.8,
+    "max": 52.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 4362.0,
+    "median": 198.0,
+    "p95": 12320.0,
+    "max": 134300.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 128.7,
+    "median": 128.0,
+    "p95": 135.8,
+    "max": 139.0
+   },
+   "total_fwd_bytes": 510297,
+   "total_bwd_bytes": 15058,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 0.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 53,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(5, 4, 198, 128)": "83%",
+     "(6, 5, 198, 139)": "6%",
+     "(5, 4, 1160, 128)": "2%",
+     "(5, 4, 1069, 128)": "2%",
+     "(6, 5, 198, 131)": "2%"
+    }
+   }
+  },
+  "id": "g003"
+ },
+ {
+  "label": "Botnet",
+  "category": "Botnet",
+  "technique": "T1071",
+  "tactic": "Command and Control",
+  "n_flows": 151,
+  "n_raw_flows": 151,
+  "summary": {
+   "src_ip": "192.168.10.9",
+   "dst_ip": "205.174.165.73",
+   "dst_port": 8080,
+   "protocol": "TCP",
+   "service": "http-alt",
+   "num_flows": 151,
+   "distinct_src_ports": 151,
+   "first_seen": "13:04:13",
+   "last_seen": "14:01:43",
+   "active_span_s": 3449.6,
+   "flows_per_minute": 2.63,
+   "inter_flow_gap_s": {
+    "mean": 23.0,
+    "median": 10.09,
+    "p95": 100.1,
+    "max": 100.1,
+    "cv": 1.44
+   },
+   "flow_duration_s": {
+    "mean": 0.1048,
+    "median": 0.08089,
+    "p95": 0.2291,
+    "max": 0.3809
+   },
+   "fwd_packets_per_flow": {
+    "mean": 6.98,
+    "median": 5.0,
+    "p95": 27.5,
+    "max": 40.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 8.033,
+    "median": 4.0,
+    "p95": 39.0,
+    "max": 86.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 9774.0,
+    "median": 194.0,
+    "p95": 76070.0,
+    "max": 204300.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 128.9,
+    "median": 128.0,
+    "p95": 139.0,
+    "max": 139.0
+   },
+   "total_fwd_bytes": 1475894,
+   "total_bwd_bytes": 19460,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 0.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 59,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(5, 4, 194, 128)": "75%",
+     "(6, 5, 194, 139)": "10%",
+     "(6, 5, 194, 131)": "5%",
+     "(5, 4, 1858, 128)": "2%",
+     "(27, 40, 78988, 128)": "2%"
+    }
+   }
+  },
+  "id": "g004"
+ },
+ {
+  "label": "DDoS",
+  "category": "DoS/DDoS",
+  "technique": "T1499",
+  "tactic": "Impact",
+  "n_flows": 95144,
+  "n_raw_flows": 95144,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 80,
+   "protocol": "TCP",
+   "service": "http",
+   "num_flows": 95144,
+   "distinct_src_ports": 45160,
+   "first_seen": "18:56:31",
+   "last_seen": "19:16:10",
+   "active_span_s": 1178.8,
+   "flows_per_minute": 4842.55,
+   "inter_flow_gap_s": {
+    "mean": 0.01239,
+    "median": 4.9e-05,
+    "p95": 0.01544,
+    "max": 1.759,
+    "cv": 6.97
+   },
+   "flow_duration_s": {
+    "mean": 6.793,
+    "median": 6.516,
+    "p95": 12.04,
+    "max": 82.08
+   },
+   "fwd_packets_per_flow": {
+    "mean": 7.983,
+    "median": 8.0,
+    "p95": 9.0,
+    "max": 14.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 5.401,
+    "median": 5.0,
+    "p95": 7.0,
+    "max": 13.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 20.0,
+    "median": 20.0,
+    "p95": 20.0,
+    "max": 40.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 11660.0,
+    "median": 11600.0,
+    "p95": 11600.0,
+    "max": 23190.0
+   },
+   "total_fwd_bytes": 1902920,
+   "total_bwd_bytes": 1109622385,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 100.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 96,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(8, 6, 20, 11595)": "27%",
+     "(8, 5, 20, 11595)": "11%",
+     "(8, 4, 20, 11595)": "9%",
+     "(7, 5, 20, 11595)": "8%",
+     "(9, 5, 20, 11595)": "8%"
+    }
+   }
+  },
+  "id": "g005"
+ },
+ {
+  "label": "DoS GoldenEye",
+  "category": "DoS/DDoS",
+  "technique": "T1499",
+  "tactic": "Impact",
+  "n_flows": 7567,
+  "n_raw_flows": 7567,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 80,
+   "protocol": "TCP",
+   "service": "http",
+   "num_flows": 7567,
+   "distinct_src_ports": 7494,
+   "first_seen": "14:10:03",
+   "last_seen": "14:19:49",
+   "active_span_s": 586.3,
+   "flows_per_minute": 774.4,
+   "inter_flow_gap_s": {
+    "mean": 0.07749,
+    "median": 0.000564,
+    "p95": 0.01905,
+    "max": 189.4,
+    "cv": 28.51
+   },
+   "flow_duration_s": {
+    "mean": 29.91,
+    "median": 11.92,
+    "p95": 112.5,
+    "max": 119.7
+   },
+   "fwd_packets_per_flow": {
+    "mean": 8.797,
+    "median": 9.0,
+    "p95": 12.0,
+    "max": 22.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 5.194,
+    "median": 5.0,
+    "p95": 7.0,
+    "max": 9.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 585.9,
+    "median": 424.0,
+    "p95": 1624.0,
+    "max": 6910.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 9173.0,
+    "median": 11630.0,
+    "p95": 11630.0,
+    "max": 11680.0
+   },
+   "total_fwd_bytes": 4433526,
+   "total_bwd_bytes": 69413007,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 97.8,
+    "SYN": 100.0,
+    "RST": 38.2,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 95,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(9, 6, 330, 11632)": "2%",
+     "(9, 5, 582, 11632)": "2%",
+     "(6, 4, 345, 3525)": "1%",
+     "(6, 4, 280, 3525)": "1%",
+     "(5, 5, 410, 3525)": "1%"
+    }
+   }
+  },
+  "id": "g006"
+ },
+ {
+  "label": "DoS Hulk",
+  "category": "DoS/DDoS",
+  "technique": "T1499",
+  "tactic": "Impact",
+  "n_flows": 158468,
+  "n_raw_flows": 158468,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 80,
+   "protocol": "TCP",
+   "service": "http",
+   "num_flows": 158468,
+   "distinct_src_ports": 14108,
+   "first_seen": "13:43:23",
+   "last_seen": "14:01:34",
+   "active_span_s": 1091.3,
+   "flows_per_minute": 8712.48,
+   "inter_flow_gap_s": {
+    "mean": 0.006887,
+    "median": 0.000986,
+    "p95": 0.002975,
+    "max": 52.24,
+    "cv": 44.47
+   },
+   "flow_duration_s": {
+    "mean": 0.708,
+    "median": 0.163,
+    "p95": 1.188,
+    "max": 110.9
+   },
+   "fwd_packets_per_flow": {
+    "mean": 7.853,
+    "median": 8.0,
+    "p95": 10.0,
+    "max": 19.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 6.303,
+    "median": 6.0,
+    "p95": 8.0,
+    "max": 12.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 413.2,
+    "median": 353.0,
+    "p95": 760.0,
+    "max": 4620.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 11590.0,
+    "median": 11600.0,
+    "p95": 11600.0,
+    "max": 15950.0
+   },
+   "total_fwd_bytes": 65484973,
+   "total_bwd_bytes": 1837357375,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 100.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 96,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(8, 6, 349, 11595)": "2%",
+     "(6, 6, 354, 11595)": "1%",
+     "(6, 6, 314, 11595)": "1%",
+     "(6, 6, 378, 11595)": "1%",
+     "(6, 6, 416, 11595)": "1%"
+    }
+   }
+  },
+  "id": "g007"
+ },
+ {
+  "label": "DoS Slowhttptest",
+  "category": "DoS/DDoS",
+  "technique": "T1499",
+  "tactic": "Impact",
+  "n_flows": 1740,
+  "n_raw_flows": 1740,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 80,
+   "protocol": "TCP",
+   "service": "http",
+   "num_flows": 1740,
+   "distinct_src_ports": 1406,
+   "first_seen": "13:15:37",
+   "last_seen": "13:35:18",
+   "active_span_s": 1180.8,
+   "flows_per_minute": 88.41,
+   "inter_flow_gap_s": {
+    "mean": 0.679,
+    "median": 0.005212,
+    "p95": 3.0,
+    "max": 174.4,
+    "cv": 8.76
+   },
+   "flow_duration_s": {
+    "mean": 84.26,
+    "median": 108.1,
+    "p95": 111.5,
+    "max": 119.8
+   },
+   "fwd_packets_per_flow": {
+    "mean": 7.001,
+    "median": 4.0,
+    "p95": 18.0,
+    "max": 24.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 3.198,
+    "median": 3.0,
+    "p95": 6.0,
+    "max": 13.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 1307.0,
+    "median": 530.0,
+    "p95": 5720.0,
+    "max": 5720.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 550.9,
+    "median": 0.0,
+    "p95": 1983.0,
+    "max": 12780.0
+   },
+   "total_fwd_bytes": 2273726,
+   "total_bwd_bytes": 958549,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 37.6,
+    "SYN": 80.8,
+    "RST": 40.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 92,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(14, 2, 3560, 0)": "4%",
+     "(1, 1, 520, 0)": "3%",
+     "(3, 3, 4, 1983)": "3%",
+     "(4, 3, 366, 0)": "3%",
+     "(14, 3, 5720, 0)": "3%"
+    }
+   }
+  },
+  "id": "g008"
+ },
+ {
+  "label": "DoS Slowloris",
+  "category": "DoS/DDoS",
+  "technique": "T1499",
+  "tactic": "Impact",
+  "n_flows": 3859,
+  "n_raw_flows": 3859,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 80,
+   "protocol": "TCP",
+   "service": "http",
+   "num_flows": 3859,
+   "distinct_src_ports": 2093,
+   "first_seen": "12:48:54",
+   "last_seen": "13:10:11",
+   "active_span_s": 1276.8,
+   "flows_per_minute": 181.34,
+   "inter_flow_gap_s": {
+    "mean": 0.331,
+    "median": 0.00036,
+    "p95": 1.759,
+    "max": 9.121,
+    "cv": 1.89
+   },
+   "flow_duration_s": {
+    "mean": 83.8,
+    "median": 102.6,
+    "p95": 109.0,
+    "max": 119.0
+   },
+   "fwd_packets_per_flow": {
+    "mean": 8.136,
+    "median": 5.0,
+    "p95": 16.0,
+    "max": 17.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 2.491,
+    "median": 3.0,
+    "p95": 3.0,
+    "max": 4.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 1207.0,
+    "median": 247.0,
+    "p95": 2541.0,
+    "max": 3146.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 35.42,
+    "median": 0.0,
+    "p95": 483.0,
+    "max": 483.0
+   },
+   "total_fwd_bytes": 4657057,
+   "total_bwd_bytes": 136689,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 9.3,
+    "SYN": 54.2,
+    "RST": 52.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 94,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(2, 2, 16, 0)": "24%",
+     "(14, 3, 2541, 0)": "18%",
+     "(1, 1, 8, 0)": "16%",
+     "(15, 3, 2541, 0)": "14%",
+     "(16, 3, 2541, 0)": "13%"
+    }
+   }
+  },
+  "id": "g009"
+ },
+ {
+  "label": "FTP-Patator",
+  "category": "FTP-Patator",
+  "technique": "T1110",
+  "tactic": "Credential Access",
+  "n_flows": 3972,
+  "n_raw_flows": 3972,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 21,
+   "protocol": "TCP",
+   "service": "ftp",
+   "num_flows": 3972,
+   "distinct_src_ports": 3972,
+   "first_seen": "12:19:20",
+   "last_seen": "13:20:13",
+   "active_span_s": 3653.5,
+   "flows_per_minute": 65.23,
+   "inter_flow_gap_s": {
+    "mean": 0.92,
+    "median": 0.2075,
+    "p95": 3.134,
+    "max": 13.72,
+    "cv": 1.4
+   },
+   "flow_duration_s": {
+    "mean": 9.018,
+    "median": 8.995,
+    "p95": 9.932,
+    "max": 10.78
+   },
+   "fwd_packets_per_flow": {
+    "mean": 10.98,
+    "median": 11.0,
+    "p95": 11.0,
+    "max": 12.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 16.97,
+    "median": 17.0,
+    "p95": 17.0,
+    "max": 18.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 120.0,
+    "median": 120.0,
+    "p95": 130.0,
+    "max": 149.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 187.6,
+    "median": 188.0,
+    "p95": 188.0,
+    "max": 188.0
+   },
+   "total_fwd_bytes": 476574,
+   "total_bwd_bytes": 745336,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 99.7,
+    "SYN": 100.0,
+    "RST": 99.5,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 94,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(11, 17, 118, 188)": "10%",
+     "(11, 17, 121, 188)": "10%",
+     "(11, 17, 120, 188)": "9%",
+     "(11, 17, 123, 188)": "7%",
+     "(11, 17, 116, 188)": "7%"
+    }
+   }
+  },
+  "id": "g010"
+ },
+ {
+  "label": "Heartbleed",
+  "category": "Heartbleed",
+  "technique": "T1190",
+  "tactic": "Initial Access",
+  "n_flows": 11,
+  "n_raw_flows": 11,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.51",
+   "dst_port": 444,
+   "protocol": "TCP",
+   "service": "tls (non-standard port)",
+   "num_flows": 11,
+   "distinct_src_ports": 1,
+   "first_seen": "18:12:15",
+   "last_seen": "18:32:18",
+   "active_span_s": 1202.6,
+   "flows_per_minute": 0.55,
+   "inter_flow_gap_s": {
+    "mean": 120.3,
+    "median": 120.3,
+    "p95": 120.3,
+    "max": 120.3,
+    "cv": 0.0
+   },
+   "flow_duration_s": {
+    "mean": 110.7,
+    "median": 119.3,
+    "p95": 119.3,
+    "max": 119.3
+   },
+   "fwd_packets_per_flow": {
+    "mean": 2583.0,
+    "median": 2791.0,
+    "p95": 2802.0,
+    "max": 2804.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 1899.0,
+    "median": 2070.0,
+    "p95": 2123.0,
+    "max": 2131.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 8034.0,
+    "median": 7920.0,
+    "p95": 11680.0,
+    "max": 15070.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 7282000.0,
+    "median": 7884000.0,
+    "p95": 7884000.0,
+    "max": 7884000.0
+   },
+   "total_fwd_bytes": 88375,
+   "total_bwd_bytes": 80103679,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 9.1,
+    "SYN": 9.1,
+    "RST": 9.1,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 10,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(590, 442, 1650, 1656955)": "10%",
+     "(2685, 1729, 8299, 7556917)": "10%",
+     "(2781, 2090, 7920, 7883880)": "10%",
+     "(2781, 2092, 7920, 7883880)": "10%",
+     "(2790, 2115, 7920, 7883880)": "10%"
+    }
+   }
+  },
+  "id": "g011"
+ },
+ {
+  "label": "Portscan",
+  "category": "Portscan",
+  "technique": "T1046",
+  "tactic": "Discovery",
+  "n_flows": 31816,
+  "n_raw_flows": 159066,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": "1001 distinct ports",
+   "protocol": "TCP/UDP/ICMP/0",
+   "service": "multiple",
+   "num_flows": 31816,
+   "distinct_src_ports": 9612,
+   "first_seen": "16:55:32",
+   "last_seen": "18:23:53",
+   "active_span_s": 5301.1,
+   "flows_per_minute": 360.1,
+   "inter_flow_gap_s": {
+    "mean": 0.1666,
+    "median": 0.000145,
+    "p95": 0.00277,
+    "max": 2145.0,
+    "cv": 80.32
+   },
+   "flow_duration_s": {
+    "mean": 0.02168,
+    "median": 3.2e-05,
+    "p95": 0.000132,
+    "max": 107.3
+   },
+   "fwd_packets_per_flow": {
+    "mean": 1.083,
+    "median": 1.0,
+    "p95": 1.0,
+    "max": 120.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 1.022,
+    "median": 1.0,
+    "p95": 1.0,
+    "max": 7.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 0.2939,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 168.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 30.8,
+    "median": 0.0,
+    "p95": 0.0,
+    "max": 11600.0
+   },
+   "total_fwd_bytes": 9350,
+   "total_bwd_bytes": 980086,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 99.4,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 0.6,
+    "SYN": 99.9,
+    "RST": 99.5,
+    "PSH": 0.6,
+    "ACK": 99.9,
+    "URG": 0.0
+   },
+   "scan_context": {
+    "distinct_destinations_contacted": 1001,
+    "distinct_dst_ports": 1001,
+    "flows_before_filter": 159066,
+    "repetitive_flows_filtered_out": 127250,
+    "most_contacted_ports": {
+     "80": 303,
+     "21": 244,
+     "22": 243,
+     "443": 240,
+     "444": 210,
+     "139": 197,
+     "445": 179,
+     "1272": 160,
+     "1113": 160,
+     "3784": 160,
+     "9040": 160,
+     "5432": 160,
+     "1600": 160,
+     "1521": 160,
+     "21571": 160
+    }
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 96,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(1, 1, 0, 0)": "98%",
+     "(2, 1, 0, 0)": "1%",
+     "(3, 1, 0, 0)": "1%"
+    }
+   }
+  },
+  "id": "g012"
+ },
+ {
+  "label": "SSH-Patator",
+  "category": "SSH-Patator",
+  "technique": "T1110",
+  "tactic": "Credential Access",
+  "n_flows": 2961,
+  "n_raw_flows": 2961,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 22,
+   "protocol": "TCP",
+   "service": "ssh",
+   "num_flows": 2961,
+   "distinct_src_ports": 2960,
+   "first_seen": "17:09:01",
+   "last_seen": "19:04:15",
+   "active_span_s": 6914.3,
+   "flows_per_minute": 25.69,
+   "inter_flow_gap_s": {
+    "mean": 2.336,
+    "median": 0.4987,
+    "p95": 4.471,
+    "max": 3175.0,
+    "cv": 24.99
+   },
+   "flow_duration_s": {
+    "mean": 12.29,
+    "median": 12.12,
+    "p95": 13.91,
+    "max": 119.9
+   },
+   "fwd_packets_per_flow": {
+    "mean": 22.16,
+    "median": 22.0,
+    "p95": 24.0,
+    "max": 34.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 32.94,
+    "median": 33.0,
+    "p95": 34.0,
+    "max": 44.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 2009.0,
+    "median": 2008.0,
+    "p95": 2024.0,
+    "max": 3832.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 2754.0,
+    "median": 2745.0,
+    "p95": 2745.0,
+    "max": 5673.0
+   },
+   "total_fwd_bytes": 5947328,
+   "total_bwd_bytes": 8153280,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 99.7,
+    "SYN": 100.0,
+    "RST": 0.1,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 94,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(22, 33, 2008, 2745)": "46%",
+     "(20, 32, 2008, 2745)": "9%",
+     "(21, 34, 2008, 2745)": "7%",
+     "(23, 33, 2008, 2745)": "7%",
+     "(24, 33, 2008, 2745)": "6%"
+    }
+   }
+  },
+  "id": "g013"
+ },
+ {
+  "label": "Web Attack - Brute Force",
+  "category": "Web Attack",
+  "technique": "T1190",
+  "tactic": "Initial Access",
+  "n_flows": 73,
+  "n_raw_flows": 73,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 80,
+   "protocol": "TCP",
+   "service": "http",
+   "num_flows": 73,
+   "distinct_src_ports": 73,
+   "first_seen": "12:19:27",
+   "last_seen": "12:59:41",
+   "active_span_s": 2413.5,
+   "flows_per_minute": 1.81,
+   "inter_flow_gap_s": {
+    "mean": 33.52,
+    "median": 32.89,
+    "p95": 34.25,
+    "max": 113.5,
+    "cv": 0.29
+   },
+   "flow_duration_s": {
+    "mean": 33.39,
+    "median": 34.09,
+    "p95": 35.26,
+    "max": 35.45
+   },
+   "fwd_packets_per_flow": {
+    "mean": 199.7,
+    "median": 204.0,
+    "p95": 204.0,
+    "max": 205.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 102.8,
+    "median": 105.0,
+    "p95": 105.0,
+    "max": 107.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 42950.0,
+    "median": 43910.0,
+    "p95": 43950.0,
+    "max": 43950.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 70950.0,
+    "median": 72190.0,
+    "p95": 72210.0,
+    "max": 80530.0
+   },
+   "total_fwd_bytes": 3135088,
+   "total_bwd_bytes": 5179370,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 0.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 42,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(204, 105, 43906, 72185)": "7%",
+     "(204, 105, 43951, 72202)": "7%",
+     "(204, 105, 43951, 72194)": "7%",
+     "(204, 105, 43906, 72180)": "5%",
+     "(204, 105, 43906, 72183)": "5%"
+    }
+   }
+  },
+  "id": "g014"
+ },
+ {
+  "label": "Web Attack - SQL Injection",
+  "category": "Web Attack",
+  "technique": "T1190",
+  "tactic": "Initial Access",
+  "n_flows": 13,
+  "n_raw_flows": 13,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 80,
+   "protocol": "TCP",
+   "service": "http",
+   "num_flows": 13,
+   "distinct_src_ports": 13,
+   "first_seen": "13:35:45",
+   "last_seen": "13:42:50",
+   "active_span_s": 424.6,
+   "flows_per_minute": 1.84,
+   "inter_flow_gap_s": {
+    "mean": 35.38,
+    "median": 12.75,
+    "p95": 136.4,
+    "max": 261.7,
+    "cv": 2.03
+   },
+   "flow_duration_s": {
+    "mean": 5.141,
+    "median": 5.01,
+    "p95": 5.674,
+    "max": 6.554
+   },
+   "fwd_packets_per_flow": {
+    "mean": 5.769,
+    "median": 6.0,
+    "p95": 7.4,
+    "max": 8.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 5.0,
+    "median": 5.0,
+    "p95": 6.0,
+    "max": 6.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 576.6,
+    "median": 599.0,
+    "p95": 704.0,
+    "max": 860.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 2258.0,
+    "median": 2021.0,
+    "p95": 4149.0,
+    "max": 4149.0
+   },
+   "total_fwd_bytes": 7496,
+   "total_bwd_bytes": 29349,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 0.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 12,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(5, 5, 599, 2021)": "17%",
+     "(5, 5, 536, 1840)": "8%",
+     "(5, 5, 460, 1840)": "8%",
+     "(5, 5, 537, 1881)": "8%",
+     "(6, 4, 537, 1881)": "8%"
+    }
+   }
+  },
+  "id": "g015"
+ },
+ {
+  "label": "Web Attack - XSS",
+  "category": "Web Attack",
+  "technique": "T1190",
+  "tactic": "Initial Access",
+  "n_flows": 18,
+  "n_raw_flows": 18,
+  "summary": {
+   "src_ip": "172.16.0.1",
+   "dst_ip": "192.168.10.50",
+   "dst_port": 80,
+   "protocol": "TCP",
+   "service": "http",
+   "num_flows": 18,
+   "distinct_src_ports": 18,
+   "first_seen": "13:16:16",
+   "last_seen": "13:34:28",
+   "active_span_s": 1091.5,
+   "flows_per_minute": 0.99,
+   "inter_flow_gap_s": {
+    "mean": 64.21,
+    "median": 64.48,
+    "p95": 67.2,
+    "max": 67.63,
+    "cv": 0.04
+   },
+   "flow_duration_s": {
+    "mean": 66.81,
+    "median": 67.75,
+    "p95": 69.54,
+    "max": 70.2
+   },
+   "fwd_packets_per_flow": {
+    "mean": 203.6,
+    "median": 205.0,
+    "p95": 210.6,
+    "max": 214.0
+   },
+   "bwd_packets_per_flow": {
+    "mean": 104.9,
+    "median": 105.0,
+    "p95": 110.8,
+    "max": 115.0
+   },
+   "fwd_bytes_per_flow": {
+    "mean": 48170.0,
+    "median": 48780.0,
+    "p95": 48980.0,
+    "max": 48980.0
+   },
+   "bwd_bytes_per_flow": {
+    "mean": 181200.0,
+    "median": 183600.0,
+    "p95": 183700.0,
+    "max": 183700.0
+   },
+   "total_fwd_bytes": 867119,
+   "total_bwd_bytes": 3261770,
+   "flows_without_response_pct": 0.0,
+   "flows_without_payload_pct": 0.0,
+   "tcp_flags_pct_of_flows": {
+    "FIN": 100.0,
+    "SYN": 100.0,
+    "RST": 0.0,
+    "PSH": 100.0,
+    "ACK": 100.0,
+    "URG": 0.0
+   },
+   "sampled_flow_shapes": {
+    "sample_size": 16,
+    "most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share": {
+     "(158, 80, 37362, 140083)": "6%",
+     "(205, 105, 48783, 183587)": "6%",
+     "(205, 105, 48985, 183673)": "6%",
+     "(205, 105, 48985, 183689)": "6%",
+     "(205, 105, 48985, 183692)": "6%"
+    }
+   }
+  },
+  "id": "g016"
+ }
+]

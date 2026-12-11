@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1046",
+   "technique_name": "Network Service Discovery",
+   "tactic": "Discovery",
+   "reason": "The traffic exhibits a pattern of short-lived, discrete TCP connections (mean duration 5s) with high jitter in inter-flow gaps (CV=2.03), indicating opportunistic probing rather than steady-state scanning or data exfiltration. The bidirectional nature where the source sends small payloads and receives larger responses is consistent with sending HTTP requests to enumerate open ports, check service banners, or probe for specific vulnerabilities.",
+   "official_name": "Network Service Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "Adversaries may attempt to get a listing of services running on remote hosts and local network infrastructure devices, including those that may be vulnerable to remote software exploitation. Common methods to acquire this information include port, vulnerability, and/or wordlist scans using tools that are brought onto a system. Within cloud environments, adversaries may attempt to discover services running on other cloud hosts. Additionally, if the cloud environment is connected to a on-premises environment, adversaries may be able to identify services running on non-cloud systems as well. Within macOS environments, adversaries may use the native Bonjour application to discover services runni",
+   "error": null
+  },
+  {
+   "technique_id": "T1083",
+   "technique_name": "Discovered User Account",
+   "tactic": "Discovery",
+   "reason": "The significant traffic asymmetry (destination sends ~4x more data than source) suggests the server is responding to specific requests, likely containing directory listings or error messages revealing file paths and user accounts during an enumeration phase.",
+   "official_name": "File and Directory Discovery",
+   "official_tactics": [
+    "Discovery"
+   ],
+   "official_description": "Adversaries may enumerate files and directories or may search in specific locations of a host or network share for certain information within a file system. Adversaries may use the information from File and Directory Discovery during automated discovery to shape follow-on behaviors, including whether or not the adversary fully infects the target and/or attempts specific actions. Many command shell utilities can be used to obtain this information. Examples include dir, tree, ls, find, and locate. Custom tools may also be used to gather file and directory information and interact with the Native API. Adversaries may also leverage a Network Device CLI on network devices to gather file and direc",
+   "error": null
+  },
+  {
+   "technique_id": "T1070",
+   "technique_name": "Indicator Removal",
+   "tactic": "Defense Evasion",
+   "reason": "The use of short-lived connections (mean 5s) and graceful termination (FIN flags) without persistent sessions is a technique to avoid detection by stateful intrusion detection systems that rely on connection duration or session persistence for alerting.",
+   "official_name": "Indicator Removal",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses. Various artifacts may be created by an adversary or something that can be attributed to an adversary’s actions. Typically these artifacts are used as defensive indicators related to monitored events, such as strings from downloaded files, logs that are generated from user actions, and other data analyzed by defenders. Location, format, and type of artifact (such as command or login history) are often specific to each platform. Removal of these indicators may interfere with event collection, reporting, or other processes used to detect intrusion activity. This may compr",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Persistence",
+   "reason": "The response payload size asymmetry implies the server is returning authentication results or directory listings that may include valid usernames, which could be used for subsequent lateral movement.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1059",
+   "technique_name": "Command and Scripting Interpreter",
+   "tactic": "Execution",
+   "reason": "The probing behavior on port 80 often involves sending payloads to test for remote code execution vulnerabilities (e.g., directory traversal, shellshock) or to verify if a web server is vulnerable to command injection.",
+   "official_name": "Command and Scripting Interpreter",
+   "official_tactics": [
+    "Execution"
+   ],
+   "official_description": "Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries. These interfaces and languages provide ways of interacting with computer systems and are a common feature across many different platforms. Most systems come with some built-in command-line interface and scripting capabilities, for example, macOS and Linux distributions include some flavor of Unix Shell while Windows installations include the Windows Command Shell and PowerShell. There are also cross-platform interpreters such as Python, as well as those commonly associated with client applications such as JavaScript and Visual Basic. Adversaries may abuse these technologies in various ways as a m",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "vanilla",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source_ip\": \"172.16.0.1\",\n \"destination_ip\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"All flows contain SYN and ACK flags (indicating connection establishment)\",\n  \"All flows contain PSH flag (indicating data push)\",\n  \"All flows terminate with FIN flag (graceful close)\",\n  \"No RST or URG flags observed\",\n  \"Bidirectional payload exchange present in every flow\"\n ],\n \"volume_features\": {\n  \"forward_bytes_mean\": 576.6,\n  \"backward_bytes_mean\": 2258.0,\n  \"total_forward_bytes\": 7496,\n  \"total_backward_bytes\": 29349,\n  \"asymmetry_ratio\": 4.01\n },\n \"timing_features\": {\n  \"active_span_seconds\": 424.6,\n  \"flows_per_minute\": 1.84,\n  \"inter_flow_gap_mean_seconds\": 35.38,\n  \"flow_duration_mean_seconds\": 5.141,\n  \"burstiness_indicator\": \"High variance in inter-flow gaps (CV=2.03) suggests non-periodic, opportunistic probing rather than a steady-state scan\"\n }\n}\n\nBehavior description:\nThe traffic originates from host 172.16.0.1 targeting HTTP service on port 80 of 192.168.10.50. The connection pattern is strictly bidirectional: every flow establishes a TCP session (SYN+ACK), exchanges payload data, and terminates gracefully (FIN). There is significant asymmetry in traffic volume, with the destination sending approximately four times more data than the source per flow (mean 2258 bytes vs 576 bytes), suggesting the server is responding to requests or pushing content. The temporal behavior shows a low rate of roughly 1.8 flows per minute over a 7-minute window, but with high jitter in the time between connections (mean gap 35s, max gap 261s). This lack of periodicity and the short duration of individual sessions (mean 5s) indicate that the source is not maintaining persistent connections or performing a continuous data exfiltration stream. Instead, the behavior reflects a series of discrete, short-lived interactions where the initiator sends small requests and receives larger responses before immediately closing the connection. This pattern is consistent with automated scanning for open ports followed by specific payload testing (e.g., directory enumeration, vulnerability probes like HTTP headers or common paths) or an attempt to enumerate services without establishing long-term sessions.\n\nMap this behavior to MITRE ATT&CK. Return at most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1046\",\n      \"technique_name\": \"Network Service Discovery\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The traffic exhibits a pattern of short-lived, discrete TCP connections (mean duration 5s) with high jitter in inter-flow gaps (CV=2.03), indicating opportunistic probing rather than steady-state scanning or data exfiltration. The bidirectional nature where the source sends small payloads and receives larger responses is consistent with sending HTTP requests to enumerate open ports, check service banners, or probe for specific vulnerabilities.\"\n    },\n    {\n      \"technique_id\": \"T1083\",\n      \"technique_name\": \"Discovered User Account\",\n      \"tactic\": \"Discovery\",\n      \"reason\": \"The significant traffic asymmetry (destination sends ~4x more data than source) suggests the server is responding to specific requests, likely containing directory listings or error messages revealing file paths and user accounts during an enumeration phase.\"\n    },\n    {\n      \"technique_id\": \"T1070\",\n      \"technique_name\": \"Indicator Removal\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The use of short-lived connections (mean 5s) and graceful termination (FIN flags) without persistent sessions is a technique to avoid detection by stateful intrusion detection systems that rely on connection duration or session persistence for alerting.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Persistence\",\n      \"reason\": \"The response payload size asymmetry implies the server is returning authentication results or directory listings that may include valid usernames, which could be used for subsequent lateral movement.\"\n    },\n    {\n      \"technique_id\": \"T1059\",\n      \"technique_name\": \"Command and Scripting Interpreter\",\n      \"tactic\": \"Execution\",\n      \"reason\": \"The probing behavior on port 80 often involves sending payloads to test for remote code execution vulnerabilities (e.g., directory traversal, shellshock) or to verify if a web server is vulnerable to command injection.\"\n    }\n  ]\n}",
+   "tokens": 1255
+  }
+ ],
+ "group_id": "g015"
+}

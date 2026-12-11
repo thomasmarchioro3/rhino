@@ -1,0 +1,76 @@
+{
+ "ranked": [
+  {
+   "technique_id": "T1595",
+   "technique_name": "Scanning Techniques",
+   "tactic": "Reconnaissance",
+   "reason": "The traffic shows a high volume of short connections with small payloads and frequent resets, consistent with automated vulnerability scanning or probing where the attacker sends specific requests to identify open ports or services.",
+   "official_name": "Active Scanning",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may execute active reconnaissance scans to gather information that can be used during targeting. Active scans are those where the adversary probes victim infrastructure via network traffic, as opposed to other forms of reconnaissance that do not involve direct interaction. Adversaries may perform different forms of active scanning depending on what information they seek to gather. These scans can also be performed in various ways, including using native features of network protocols such as ICMP. Information from these scans may reveal opportunities for other forms of reconnaissance (ex: Search Open Websites/Domains or Search Open Technical Databases), establishing operational re",
+   "error": null
+  },
+  {
+   "technique_id": "T1078",
+   "technique_name": "Valid Accounts",
+   "tactic": "Initial Access",
+   "reason": "The bursty traffic pattern with small payloads and rapid resets could indicate automated credential stuffing or brute-force attempts against web login forms, where the client rapidly tries different credentials.",
+   "official_name": "Valid Accounts",
+   "official_tactics": [
+    "Defense Evasion",
+    "Persistence",
+    "Privilege Escalation",
+    "Initial Access"
+   ],
+   "official_description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Compromised credentials may be used to bypass access controls placed on various resources on systems within the network and may even be used for persistent access to remote systems and externally available services, such as VPNs, Outlook Web Access, network devices, and remote desktop. Compromised credentials may also grant an adversary increased privilege to specific systems or access to restricted areas of the network. Adversaries may choose not to use malware or tools in conjunction with the legitimate access those credentials provi",
+   "error": null
+  },
+  {
+   "technique_id": "T1070",
+   "technique_name": "Indicator Removal",
+   "tactic": "Defense Evasion",
+   "reason": "The high percentage of RST flags (40%) and short flow durations suggest connections are being actively reset or terminated quickly, which can be a technique to evade detection by NIDS/IPS that rely on connection state or to prevent logging.",
+   "official_name": "Indicator Removal",
+   "official_tactics": [
+    "Defense Evasion"
+   ],
+   "official_description": "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses. Various artifacts may be created by an adversary or something that can be attributed to an adversary’s actions. Typically these artifacts are used as defensive indicators related to monitored events, such as strings from downloaded files, logs that are generated from user actions, and other data analyzed by defenders. Location, format, and type of artifact (such as command or login history) are often specific to each platform. Removal of these indicators may interfere with event collection, reporting, or other processes used to detect intrusion activity. This may compr",
+   "error": null
+  },
+  {
+   "technique_id": "T1598",
+   "technique_name": "Automated Exfiltration Over Alternative Protocol",
+   "tactic": "Exfiltration Over Physical Medium",
+   "reason": "While less likely given the small payloads, the high volume of flows and bursty nature could represent an attempt to exfiltrate data in small chunks over HTTP to avoid triggering volume-based thresholds, though the low response size makes this secondary.",
+   "official_name": "Phishing for Information",
+   "official_tactics": [
+    "Reconnaissance"
+   ],
+   "official_description": "Adversaries may send phishing messages to elicit sensitive information that can be used during targeting. Phishing for information is an attempt to trick targets into divulging information, frequently credentials or other actionable information. Phishing for information is different from Phishing in that the objective is gathering data from the victim rather than executing malicious code. All forms of phishing are electronically delivered social engineering. Phishing can be targeted, known as spearphishing. In spearphishing, a specific individual, company, or industry will be targeted by the adversary. More generally, adversaries can conduct non-targeted phishing, such as in mass credential ",
+   "error": "tactic 'Exfiltration Over Physical Medium' is not a valid tactic for T1598; valid tactics: Reconnaissance"
+  },
+  {
+   "technique_id": "T1095",
+   "technique_name": "Non-Application Layer Protocol",
+   "tactic": "Command and Control",
+   "reason": "The traffic uses HTTP (port 80) but the behavior (high SYN, RST, small payloads) mimics C2 beaconing patterns where the client attempts to establish a channel rapidly before being reset or blocked.",
+   "official_name": "Non-Application Layer Protocol",
+   "official_tactics": [
+    "Command and Control"
+   ],
+   "official_description": "Adversaries may use an OSI non-application layer protocol for communication between host and C2 server or among infected hosts within a network. The list of possible protocols is extensive. Specific examples include use of network layer protocols, such as the Internet Control Message Protocol (ICMP), transport layer protocols, such as the User Datagram Protocol (UDP), session layer protocols, such as Socket Secure (SOCKS), as well as redirected/tunneled protocols, such as Serial over LAN (SOL). ICMP communication between hosts is one example. Because ICMP is part of the Internet Protocol Suite, it is required to be implemented by all IP-compatible hosts. However, it is not as commonly monito",
+   "error": null
+  }
+ ],
+ "trace": [
+  {
+   "stage": "cot",
+   "prompt": "Behavior observed in network traffic flagged as malicious:\nStructured attributes:\n{\n \"source\": \"172.16.0.1\",\n \"destination\": \"192.168.10.50\",\n \"destination_port\": 80,\n \"service\": \"http\",\n \"protocol\": \"TCP\",\n \"key_protocol_features\": [\n  \"High volume of flows (1740) from a single source to a single destination on port 80.\",\n  \"Distinct source ports indicate multiple concurrent connections or rapid reconnection attempts.\",\n  \"TCP flags show 100% PSH and ACK in forward direction, indicating data payload transmission.\",\n  \"Forward bytes per flow mean is 1307B with a median of 530B, suggesting small but non-empty payloads.\",\n  \"Reverse direction shows 0.0 mean bytes per flow and 0% flows without response, indicating the server responds to every request.\",\n  \"TCP flags distribution includes high SYN (80.8%) and RST (40.0%) percentages, suggesting frequent connection resets or rapid teardowns.\",\n  \"Flow durations are short (mean 84s) with low packet counts per flow (mean ~7 fwd, ~3 bwd).\",\n  \"High coefficient of variation (CV 8.76) in inter-flow gaps indicates bursty traffic patterns rather than steady streams.\"\n ],\n \"volume_features\": {\n  \"total_flows\": 1740,\n  \"total_forward_bytes\": 2273726,\n  \"total_backward_bytes\": 958549,\n  \"asymmetry_ratio\": 2.37\n },\n \"timing_features\": {\n  \"active_span_seconds\": 1180.8,\n  \"flows_per_minute\": 88.41,\n  \"inter_flow_gap_mean_s\": 0.679,\n  \"inter_flow_gap_median_s\": 0.005212,\n  \"flow_duration_mean_s\": 84.26\n }\n}\n\nBehavior description:\nThe traffic originates from a single internal host (172.16.0.1) targeting a specific web server (192.168.10.50:80). The behavior is characterized by a high rate of connection initiation, evidenced by the large number of distinct source ports and a high percentage of SYN flags. The traffic exhibits bursty timing patterns with very low median inter-flow gaps (approx 5ms) but a higher mean gap, suggesting rapid bursts of activity followed by variable pauses. Each session is short-lived (mean duration ~84 seconds) and involves minimal data exchange: the client sends small payloads (mean 1307 bytes) while receiving significantly less data back from the server (mean 551 bytes), resulting in a forward-to-backward byte ratio of roughly 2.4:1. The presence of RST flags in 40% of flows and the low packet counts per flow suggest that many connections are being reset or terminated quickly, possibly due to application-level errors, rate limiting by the server, or the client aborting after receiving a response. The combination of high connection volume, small payloads, short durations, and frequent resets is consistent with automated scanning, vulnerability probing (e.g., sending specific HTTP headers or payloads to check for responses), or a compromised host performing rapid enumeration or data exfiltration attempts where the server responds minimally before resetting connections.\n\nMap this behavior to MITRE ATT&CK. Think step by step before answering: (1) what the traffic shows,\n(2) what the attacker is trying to achieve, (3) which ATT&CK tactics this corresponds to, (4) which\ntechniques of those tactics match best. Write this reasoning in the \"reasoning\" field, then return\nat most 5 tactic-technique pairs, most likely first.\nReturn JSON: {\"reasoning\": \"...\", \"ranked\": [{\"technique_id\": \"Txxxx\", \"technique_name\": \"...\", \"tactic\": \"...\", \"reason\": \"evidence from the traffic that supports this mapping\"}, ...]}",
+   "response": "{\n  \"reasoning\": \"The traffic exhibits a high volume of short-lived connections (1740 flows) with small payloads and frequent resets (RST flags). The bursty timing pattern (low median inter-flow gap, high CV) suggests automated scanning or probing rather than steady data exfiltration. The asymmetry in bytes (client sends more than server responds) combined with rapid teardowns is characteristic of vulnerability scanning (sending probes to see if a service is vulnerable) or credential stuffing/brute-force attempts where the client tries many different inputs quickly. The specific mention of 'vulnerability probing' in the description strongly points to T1595. The high volume and bursty nature also fit T1078 (if accessing accounts via web forms) or T1070 (covering tracks if resets are intentional), but scanning/probing is the primary observable action. Given the 'vulnerability probing' hint, T1595 is the strongest match. The high volume of connections could also be part of an initial access phase via automated tools (T1190) or simply the reconnaissance phase (TA0043). I will prioritize the scanning/probing aspect.\",\n  \"ranked\": [\n    {\n      \"technique_id\": \"T1595\",\n      \"technique_name\": \"Scanning Techniques\",\n      \"tactic\": \"Reconnaissance\",\n      \"reason\": \"The traffic shows a high volume of short connections with small payloads and frequent resets, consistent with automated vulnerability scanning or probing where the attacker sends specific requests to identify open ports or services.\"\n    },\n    {\n      \"technique_id\": \"T1078\",\n      \"technique_name\": \"Valid Accounts\",\n      \"tactic\": \"Initial Access\",\n      \"reason\": \"The bursty traffic pattern with small payloads and rapid resets could indicate automated credential stuffing or brute-force attempts against web login forms, where the client rapidly tries different credentials.\"\n    },\n    {\n      \"technique_id\": \"T1070\",\n      \"technique_name\": \"Indicator Removal\",\n      \"tactic\": \"Defense Evasion\",\n      \"reason\": \"The high percentage of RST flags (40%) and short flow durations suggest connections are being actively reset or terminated quickly, which can be a technique to evade detection by NIDS/IPS that rely on connection state or to prevent logging.\"\n    },\n    {\n      \"technique_id\": \"T1598\",\n      \"technique_name\": \"Automated Exfiltration Over Alternative Protocol\",\n      \"tactic\": \"Exfiltration Over Physical Medium\",\n      \"reason\": \"While less likely given the small payloads, the high volume of flows and bursty nature could represent an attempt to exfiltrate data in small chunks over HTTP to avoid triggering volume-based thresholds, though the low response size makes this secondary.\"\n    },\n    {\n      \"technique_id\": \"T1095\",\n      \"technique_name\": \"Non-Application Layer Protocol\",\n      \"tactic\": \"Command and Control\",\n      \"reason\": \"The traffic uses HTTP (port 80) but the behavior (high SYN, RST, small payloads) mimics C2 beaconing patterns where the client attempts to establish a channel rapidly before being reset or blocked.\"\n    }\n  ]\n}",
+   "tokens": 1689
+  }
+ ],
+ "group_id": "g008"
+}

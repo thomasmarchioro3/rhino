@@ -1,0 +1,41 @@
+{
+ "behavior": {
+  "attributes": {
+   "source": "172.16.0.1",
+   "destination": "192.168.10.50",
+   "destination_port": 80,
+   "service": "http",
+   "protocol": "TCP",
+   "key_protocol_features": [
+    "All flows contain SYN and ACK flags (indicating established connections)",
+    "All flows contain PSH flag (indicating data push)",
+    "All flows terminate with FIN flag (graceful connection close)",
+    "No RST or URG flags observed",
+    "Zero percentage of flows without response or payload"
+   ],
+   "volume_features": {
+    "forward_bytes_mean": 48170.0,
+    "backward_bytes_mean": 181200.0,
+    "asymmetry_ratio": 3.76,
+    "total_forward_bytes": 867119,
+    "total_backward_bytes": 3261770
+   },
+   "timing_features": {
+    "active_span_seconds": 1091.5,
+    "flows_per_minute": 0.99,
+    "inter_flow_gap_mean_seconds": 64.21,
+    "flow_duration_mean_seconds": 66.81,
+    "distinct_source_ports": 18
+   }
+  },
+  "description": "The traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80. The connection pattern shows the source initiating all sessions, utilizing distinct ephemeral ports for each of the 18 flows. Temporally, the activity spans approximately 18 minutes with a very low rate of roughly one new flow per minute and highly consistent inter-flow gaps (mean ~64s), suggesting a deliberate, paced enumeration or probing strategy rather than a bursty attack or normal user browsing. Protocol analysis reveals that every connection is fully established (SYN+ACK present) and terminated gracefully (FIN present), with no resets observed. The byte distribution is heavily asymmetric: the destination sends significantly more data back to the source (mean ~181KB) than the source sends forward (mean ~48KB). This specific asymmetry, combined with the low flow rate and consistent timing, strongly suggests a 'fingerprinting' or 'banner grabbing' activity where the attacker connects to the HTTP service, receives the server's response headers or content, and then immediately closes the connection. The lack of payload in the forward direction implies the source is not sending requests but only listening for the server's response."
+ },
+ "trace": [
+  {
+   "stage": "abstraction",
+   "prompt": "Below is a compressed summary of a group of network flows that an upstream NIDS has\nflagged as malicious. The flows share the same source IP, destination IP, destination port and\ntransport protocol (or, for a scanning source, the same source IP).\n\nFlow summary:\n{\n \"src_ip\": \"172.16.0.1\",\n \"dst_ip\": \"192.168.10.50\",\n \"dst_port\": 80,\n \"protocol\": \"TCP\",\n \"service\": \"http\",\n \"num_flows\": 18,\n \"distinct_src_ports\": 18,\n \"first_seen\": \"13:16:16\",\n \"last_seen\": \"13:34:28\",\n \"active_span_s\": 1091.5,\n \"flows_per_minute\": 0.99,\n \"inter_flow_gap_s\": {\n  \"mean\": 64.21,\n  \"median\": 64.48,\n  \"p95\": 67.2,\n  \"max\": 67.63,\n  \"cv\": 0.04\n },\n \"flow_duration_s\": {\n  \"mean\": 66.81,\n  \"median\": 67.75,\n  \"p95\": 69.54,\n  \"max\": 70.2\n },\n \"fwd_packets_per_flow\": {\n  \"mean\": 203.6,\n  \"median\": 205.0,\n  \"p95\": 210.6,\n  \"max\": 214.0\n },\n \"bwd_packets_per_flow\": {\n  \"mean\": 104.9,\n  \"median\": 105.0,\n  \"p95\": 110.8,\n  \"max\": 115.0\n },\n \"fwd_bytes_per_flow\": {\n  \"mean\": 48170.0,\n  \"median\": 48780.0,\n  \"p95\": 48980.0,\n  \"max\": 48980.0\n },\n \"bwd_bytes_per_flow\": {\n  \"mean\": 181200.0,\n  \"median\": 183600.0,\n  \"p95\": 183700.0,\n  \"max\": 183700.0\n },\n \"total_fwd_bytes\": 867119,\n \"total_bwd_bytes\": 3261770,\n \"flows_without_response_pct\": 0.0,\n \"flows_without_payload_pct\": 0.0,\n \"tcp_flags_pct_of_flows\": {\n  \"FIN\": 100.0,\n  \"SYN\": 100.0,\n  \"RST\": 0.0,\n  \"PSH\": 100.0,\n  \"ACK\": 100.0,\n  \"URG\": 0.0\n },\n \"sampled_flow_shapes\": {\n  \"sample_size\": 16,\n  \"most_common (fwd_pkts, bwd_pkts, fwd_bytes, bwd_bytes): share\": {\n   \"(158, 80, 37362, 140083)\": \"6%\",\n   \"(205, 105, 48783, 183587)\": \"6%\",\n   \"(205, 105, 48985, 183673)\": \"6%\",\n   \"(205, 105, 48985, 183689)\": \"6%\",\n   \"(205, 105, 48985, 183692)\": \"6%\"\n  }\n }\n}\n\nField notes: \"fwd\" is the direction from the source (the connection initiator) to the\ndestination, \"bwd\" the reverse direction. Durations and gaps are in seconds. \"*_per_flow\" fields are\nstatistics over the flows of the group. \"tcp_flags_pct_of_flows\" is the share of flows in which each\nflag was seen. \"sampled_flow_shapes\" lists the most common per-flow packet/byte patterns in a random\nsample of the group. \"scan_context\", if present, describes a source that contacted many destinations;\nits most repetitive probe flows were filtered out before summarizing.\n\nAnalyze the summary from a network-security perspective and produce two outputs:\n1. \"attributes\": a structured enumeration of the key attributes: source, destination, destination\n   port and service, protocol, and lists of the key protocol features and of the volume and timing\n   features.\n2. \"description\": a free-form behavioral description. Cover traffic directionality (who initiates,\n   who answers, asymmetries between the two directions), temporal patterns (rate, burstiness,\n   periodicity, session lengths), and protocol-specific semantics (what the packet and byte patterns\n   and TCP flags imply about the application-layer exchange). Explain what activity this behavior\n   most plausibly reflects.\n\nDescribe only what the evidence supports. Do not cite MITRE ATT&CK identifiers.\nReturn JSON: {\"attributes\": {...}, \"description\": \"...\"}",
+   "response": "{\n  \"attributes\": {\n    \"source\": \"172.16.0.1\",\n    \"destination\": \"192.168.10.50\",\n    \"destination_port\": 80,\n    \"service\": \"http\",\n    \"protocol\": \"TCP\",\n    \"key_protocol_features\": [\n      \"All flows contain SYN and ACK flags (indicating established connections)\",\n      \"All flows contain PSH flag (indicating data push)\",\n      \"All flows terminate with FIN flag (graceful connection close)\",\n      \"No RST or URG flags observed\",\n      \"Zero percentage of flows without response or payload\"\n    ],\n    \"volume_features\": {\n      \"forward_bytes_mean\": 48170.0,\n      \"backward_bytes_mean\": 181200.0,\n      \"asymmetry_ratio\": 3.76,\n      \"total_forward_bytes\": 867119,\n      \"total_backward_bytes\": 3261770\n    },\n    \"timing_features\": {\n      \"active_span_seconds\": 1091.5,\n      \"flows_per_minute\": 0.99,\n      \"inter_flow_gap_mean_seconds\": 64.21,\n      \"flow_duration_mean_seconds\": 66.81,\n      \"distinct_source_ports\": 18\n    }\n  },\n  \"description\": \"The traffic originates from a single source IP (172.16.0.1) targeting a specific destination (192.168.10.50) on port 80. The connection pattern shows the source initiating all sessions, utilizing distinct ephemeral ports for each of the 18 flows. Temporally, the activity spans approximately 18 minutes with a very low rate of roughly one new flow per minute and highly consistent inter-flow gaps (mean ~64s), suggesting a deliberate, paced enumeration or probing strategy rather than a bursty attack or normal user browsing. Protocol analysis reveals that every connection is fully established (SYN+ACK present) and terminated gracefully (FIN present), with no resets observed. The byte distribution is heavily asymmetric: the destination sends significantly more data back to the source (mean ~181KB) than the source sends forward (mean ~48KB). This specific asymmetry, combined with the low flow rate and consistent timing, strongly suggests a 'fingerprinting' or 'banner grabbing' activity where the attacker connects to the HTTP service, receives the server's response headers or content, and then immediately closes the connection. The lack of payload in the forward direction implies the source is not sending requests but only listening for the server's response.\"\n}",
+   "tokens": 1889
+  }
+ ]
+}
