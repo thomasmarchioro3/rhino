@@ -1,0 +1,26 @@
+# Copy to config.yaml and fill in API keys. Every provider is reached through an
+# OpenAI-compatible chat API. ${VAR} values are read from the environment.
+# Paper settings: temperature 0, default values for the other decoding parameters.
+providers:
+  openai:
+    base_url: https://api.openai.com/v1
+    api_key: ${OPENAI_API_KEY}
+    model: gpt-4o-2024-08-06
+  deepseek:
+    base_url: https://api.deepseek.com
+    api_key: ${DEEPSEEK_API_KEY}
+    model: deepseek-chat
+  gemini:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key: ${GEMINI_API_KEY}
+    model: gemini-2.5-flash
+  vllm:  # e.g. Llama-3.3-70B-Instruct served with `vllm serve`
+    base_url: http://localhost:8000/v1
+    api_key: none
+    model: meta-llama/Llama-3.3-70B-Instruct
+  ollama:  # local model; reasoning_effort none turns off "thinking" (the paper uses non-reasoning models)
+    base_url: http://localhost:11434/v1
+    api_key: ollama
+    model: qwen3.5:9b
+    extra_body:
+      reasoning_effort: none

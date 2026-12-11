@@ -10,3 +10,7 @@ wheels/
 .venv
 
 data/
+
+# local config (API keys) and run outputs
+config.yaml
+outputs/
