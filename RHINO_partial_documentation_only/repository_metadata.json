@@ -1,0 +1,43 @@
+{
+  "repository": "RHINO",
+  "owner": "MengFanchao2025",
+  "ref": {
+    "name": "main",
+    "listCacheKey": "v0:1756023400.0",
+    "canEdit": false,
+    "refType": "branch",
+    "currentOid": "307f1e99afe1c893830223a93014835960eda023"
+  },
+  "root_entries": [
+    {
+      "name": "data",
+      "path": "data",
+      "contentType": "directory"
+    },
+    {
+      "name": "outputs",
+      "path": "outputs",
+      "contentType": "directory"
+    },
+    {
+      "name": "src",
+      "path": "src",
+      "contentType": "directory"
+    },
+    {
+      "name": "README.md",
+      "path": "README.md",
+      "contentType": "file"
+    },
+    {
+      "name": "requirements.txt",
+      "path": "requirements.txt",
+      "contentType": "file"
+    },
+    {
+      "name": "result_check.py",
+      "path": "result_check.py",
+      "contentType": "file"
+    }
+  ]
+}

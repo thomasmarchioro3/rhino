@@ -1,0 +1,7 @@
+numpy==2.3.2
+ollama==0.5.1
+openai==1.97.1
+pandas==2.3.1
+PyYAML==6.0.2
+scikit_learn==1.7.1
+tqdm==4.67.1
