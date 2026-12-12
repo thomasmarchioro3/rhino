@@ -31,6 +31,13 @@ def _candidates(out, key):
     return [c for c in (items or []) if isinstance(c, dict) and c.get("technique_id")]
 
 
+def _score(candidate):
+    try:
+        return float(candidate.get("score") or 0)
+    except (TypeError, ValueError):  # e.g. "high"
+        return 0.0
+
+
 def abstraction(group, llm, trace):
     """B_i = (a_i, d_i) = M(p_abs, f_i)."""
     out = llm.json(P.ABSTRACTION.format(flow=_dump(group["summary"]), notes=P.FIELD_NOTES),
@@ -63,15 +70,17 @@ def run_rhino(group, llm, kb, behavior, partition="kc5", abstraction=True, refin
                                                  schema=P.CANDIDATE_SCHEMA), trace, "fusion"),
                         "candidates")[:5]
     annotated = kb.annotate(fused)
-    ranked = fused
+    ranked, fallback = fused, False
     if refinement and fused:
         refined = _candidates(llm.json(P.REFINE.format(flow=_dump(group["summary"]), behavior=B,
                                                        candidates=_dump(annotated)), trace, "refine"),
                               "ranked")
-        if refined:  # keep the fusion output if refinement failed to answer
-            ranked = sorted(refined, key=lambda c: -float(c.get("score") or 0))[:5]
+        if refined:
+            ranked = sorted(refined, key=lambda c: -_score(c))[:5]
+        else:  # keep the fusion output if refinement failed to answer
+            fallback = True
     return {"intent": intent, "partials": partials, "fused": annotated, "ranked": kb.annotate(ranked),
-            "trace": trace}
+            "refinement_fallback": fallback, "trace": trace}
 
 
 def run_baseline(method, group, llm, kb, behavior):

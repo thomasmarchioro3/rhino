@@ -22,3 +22,13 @@ rhino = "rhino:main"
 [build-system]
 requires = ["uv_build>=0.12.22,<0.13.0"]
 build-backend = "uv_build"
+
+# Optional tools: `uv sync --group dev`. A plain `uv sync` installs only the base dependencies.
+[dependency-groups]
+dev = [
+    "mlflow",
+    "pytest",
+]
+
+[tool.uv]
+default-groups = []

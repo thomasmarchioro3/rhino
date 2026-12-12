@@ -1,0 +1,32 @@
+# Deployments of `rhino benchmark` (see BENCHMARK.md). All of them use the native Ollama API
+# (/api/chat), temperature 0, a seed equal to the trial index, and no API-enforced JSON format.
+# think: false turns thinking off; null leaves the field out (for models that reject it).
+# key_file: .env file with OLLAMA_API_KEY. The key is only sent to https://ollama.com.
+defaults: &defaults
+  think: false
+  options: {num_ctx: 16384, num_predict: 4096}
+  timeout: 600
+
+deployments:
+  local-llama3.1-8b:
+    <<: *defaults
+    url: http://localhost:11435
+    model: llama3.1:8b
+  local-qwen3.8-27b:
+    <<: *defaults
+    url: http://localhost:11435
+    model: qwen3.8:27b
+  local-gemma4-31b:
+    <<: *defaults
+    url: http://localhost:11435
+    model: gemma4:31b
+  cloud-gemma4-31b:
+    <<: *defaults
+    url: https://ollama.com
+    model: gemma4:31b
+    key_file: .env
+  cloud-deepseek-v4-pro-0813:
+    <<: *defaults
+    url: https://ollama.com
+    model: deepseek-v4-pro:0813
+    key_file: .env
