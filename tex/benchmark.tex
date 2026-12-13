@@ -32,13 +32,16 @@ predictions and 2,805 model calls. Full details are in \texttt{BENCHMARK.md}; al
     on 2, and on DeepSeek beats Vanilla but loses to CoT. The paper reports $+74.7$\pp{} over CoT
     and $+80.4$\pp{} over Vanilla. Here the baselines reach up to 67\%, instead of 1 to 7\%.
   \item \textbf{One group decides most of the micro score.} Group \texttt{g007} (DoS Hulk) carries
-    51.7\% of the flow weight. Its expected technique is T1499 (Endpoint DoS), but most models
-    answer T1498 (Network DoS). RHINO's partitions did not propose T1499 in 13 of 15
-    deployment-trials.
+    51.7\% of the flow weight. Its expected technique is T1499 (Endpoint DoS). RHINO's partitions
+    proposed T1499 in only 2 of 15 deployment-trials. They proposed T1498 (Network DoS) in 14 of
+    15, and T1498 was RHINO's top answer in 6 of 15.
   \item \textbf{With equal weight per category (macro), RHINO helps.} RHINO technique top-1 macro
     is 50.7 to 55.7\% on the four larger models, 8 to 11\pp{} above Vanilla on each.
-  \item \textbf{Heartbleed and Web Attack are never right}, for every deployment and method. The
-    flow features have no payload or HTTP fields.
+  \item \textbf{Heartbleed and Web Attack are never right at top-1}, for every deployment and
+    method. Heartbleed is also never in the top 5; for Web Attack, T1190 is in the top 5 in 4 of
+    135 predictions. The flow features have no payload or HTTP fields.
+  \item \textbf{Mapping DDoS to T1498 does not close the gap.} With this unverified label, RHINO
+    top-1 micro reaches at most 52.73\%, and the baselines move too (Section~\ref{sec:rescore}).
   \item \textbf{The runs were clean:} no API errors, no HTTP 429, no empty predictions, no
     exhausted retries. Only 3 retries in total.
 \end{itemize}
@@ -224,6 +227,9 @@ Deployment & never proposed & dropped at fusion & dropped at refinement & kept \
   \item For \texttt{g007}, the partition for Command and Control, Exfiltration and Impact proposes
     T1498 in 14 of 15 deployment-trials, but T1499 only twice. Both times, refinement moved T1499
     to rank 1 (DeepSeek trial 3, local Gemma trial 2).
+  \item Proposing T1498 is not the same as answering it. T1498 is RHINO's final top answer in 6 of
+    15 deployment-trials. Llama and Qwen put T1595 first and T1498 at rank 4 or 5. Over all three
+    methods, T1498 is the top answer in 14 of 45 predictions for \texttt{g007}.
   \item Vanilla and CoT on local Gemma put T1499 at rank 1 in 2 of 3 trials. This is why the
     baselines win on that deployment.
 \end{itemize}
@@ -232,7 +238,8 @@ Deployment & never proposed & dropped at fusion & dropped at refinement & kept \
 
 \begin{enumerate}
   \item \textbf{The DoS label.} The reimplementation maps DoS/DDoS to T1499; the paper does not
-    publish its labels. Most answers for DoS Hulk are the sibling technique T1498. If T1498 is also
+    publish its labels. The sibling technique T1498 is the most common top answer for DoS Hulk
+    (14 of 45 predictions over all methods). If T1498 is also
     accepted, RHINO technique top-1 micro becomes $95.00 \pm 0.58\%$ (DeepSeek) and
     $97.98 \pm 0.59\%$ (local Gemma), close to the paper. Cloud Gemma reaches 58.50\%, Qwen
     43.88\%, and Llama stays at 0\%. We chose this check after seeing the results, so it shows how
@@ -244,6 +251,79 @@ Deployment & never proposed & dropped at fusion & dropped at refinement & kept \
   \item \textbf{Different models.} None of the five models is in the paper, whose open-weight
     setting is Llama-3.3-70B.
 \end{enumerate}
+
+\section{Rescore with DDoS mapped to T1498}\label{sec:rescore}
+
+The paper's 11 techniques include both T1499 and T1498 (Fig.~3), so at least one scenario maps to
+T1498. One plausible mapping is DoS $\rightarrow$ T1499 and DDoS $\rightarrow$ T1498. The paper
+does not say which scenario uses T1498, so this mapping is \textbf{not verified}. We rescored the
+saved predictions with only DDoS changed to T1498, without new model calls
+(\texttt{python -m rhino.rescore DDoS=T1498}). Only \texttt{g005} (31.05\% of the flow weight)
+changes label, and T1499 is no longer accepted for it.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Deployment & Method & changed top-1 & before & after & $\Delta$ \\
+\midrule
+\multirow{3}{*}{\dep{cloud-deepseek-v4-pro-0813}}
+  & RHINO   & 3 & 39.81 & $50.16 \pm 11.69$ & $+10.35$ \\
+  & Vanilla & 2 & 12.29 & $32.99 \pm 18.26$ & $+20.70$ \\
+  & CoT     & 2 & 67.40 & $46.70 \pm 30.19$ & $-20.70$ \\
+\midrule
+\multirow{3}{*}{\dep{cloud-gemma4-31b}}
+  & RHINO   & 1 & 12.86 & $23.22 \pm 17.95$ & $+10.35$ \\
+  & Vanilla & 1 &  5.93 & $16.28 \pm 15.83$ & $+10.35$ \\
+  & CoT     & 1 &  9.40 & $19.75 \pm 21.58$ & $+10.35$ \\
+\midrule
+\multirow{3}{*}{\dep{local-gemma4-31b}}
+  & RHINO   & 3 & 42.37 & $52.73 \pm 42.62$ & $+10.35$ \\
+  & Vanilla & 3 & 60.20 & $49.85 \pm 41.50$ & $-10.35$ \\
+  & CoT     & 3 & 45.42 & $76.48 \pm 26.93$ & $+31.05$ \\
+\midrule
+\multirow{3}{*}{\dep{local-llama3.1-8b}}
+  & RHINO   & 0 &  0.00 & $0.00 \pm 0.00$  & $+0.00$ \\
+  & Vanilla & 0 &  0.04 & $0.04 \pm 0.00$  & $+0.00$ \\
+  & CoT     & 0 & 10.38 & $10.38 \pm 0.00$ & $+0.00$ \\
+\midrule
+\multirow{3}{*}{\dep{local-qwen3.8-27b}}
+  & RHINO   & 3 & 12.82 & $43.88 \pm 0.03$ & $+31.05$ \\
+  & Vanilla & 3 & 12.69 & $43.74 \pm 0.00$ & $+31.05$ \\
+  & CoT     & 0 &  2.44 & $2.44 \pm 0.03$  & $+0.00$ \\
+\bottomrule
+\end{tabular}
+\caption{Technique top-1 micro accuracy (\%) before and after mapping DDoS to T1498. ``Changed
+top-1'' counts the DDoS predictions (3 per row) whose top-1 hit changes.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+Deployment & RHINO $-$ CoT & RHINO $-$ Vanilla \\
+\midrule
+\dep{cloud-deepseek-v4-pro-0813} & $+3.46 \pm 26.03$  & $+17.17 \pm 16.11$ \\
+\dep{cloud-gemma4-31b}           & $+3.46 \pm 6.00$   & $+6.94 \pm 5.97$ \\
+\dep{local-gemma4-31b}           & $-23.75 \pm 53.12$ & $+2.88 \pm 42.81$ \\
+\dep{local-llama3.1-8b}          & $-10.38 \pm 0.00$  & $-0.04 \pm 0.00$ \\
+\dep{local-qwen3.8-27b}          & $+41.44 \pm 0.00$  & $+0.14 \pm 0.03$ \\
+\bottomrule
+\end{tabular}
+\caption{Paired RHINO gain in technique top-1 micro (pp) after the rescore.}
+\end{table}
+
+\begin{itemize}
+  \item 25 of the 45 DDoS predictions change their top-1 hit, and 20 change their top-5 hit.
+  \item RHINO top-1 micro rises on 4 of 5 deployments, by 10.35 to 31.05\pp{}. The best result is
+    52.73\% (local Gemma), still 28.95\pp{} below the paper's 81.68\%.
+  \item The baselines also move, in both directions. RHINO now beats CoT on 3 deployments (was 2)
+    and Vanilla on 4 (was 3), but on local Gemma and Qwen the gain over Vanilla is under 3\pp{}.
+  \item This label alone does not explain the gap to the paper. Macro scores change by at most
+    5.09\pp{}.
+\end{itemize}
 
 \section{Decisions that can change the numbers}
 
