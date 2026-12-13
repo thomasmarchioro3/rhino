@@ -1,0 +1,51 @@
+Pilot report
+
+local-llama3.1-8b  (llama3.1:8b at http://localhost:11435)
+  identity: {"digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e", "size": 4920753328, "context_length": 131072, "quantization_level": "Q4_K_M", "parameter_size": "8.0B", "format": "gguf", "family": "llama"}
+  result files 8 (abstraction 2, methods 6), calls 22
+  malformed attempts 0, API errors 0, truncated answers 0, answers with thinking text 0
+  token counts missing in 0 attempts
+  longest prompt + answer: 2999 tokens of num_ctx 16384 (18%)
+  per group (abstraction + 3 methods): 46 s, 15,437 tokens
+  estimate for 17 groups x 3 trials: 0.7 h, 0.79 M tokens
+  checks: PASS
+
+local-qwen3.8-27b  (qwen3.8:27b at http://localhost:11435)
+  identity: {"digest": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813", "size": 17741872154, "context_length": 262144, "quantization_level": "Q4_K_M", "parameter_size": "27.3B", "format": "gguf", "family": "qwen35"}
+  result files 8 (abstraction 2, methods 6), calls 22
+  malformed attempts 0, API errors 0, truncated answers 0, answers with thinking text 0
+  token counts missing in 0 attempts
+  longest prompt + answer: 3675 tokens of num_ctx 16384 (22%)
+  per group (abstraction + 3 methods): 94 s, 19,270 tokens
+  estimate for 17 groups x 3 trials: 1.3 h, 0.98 M tokens
+  checks: PASS
+
+local-gemma4-31b  (gemma4:31b at http://localhost:11435)
+  identity: {"digest": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97", "size": 20385458234, "context_length": 262144, "quantization_level": "Q4_K_M", "parameter_size": "30.7B", "format": "gguf", "family": "gemma4"}
+  result files 8 (abstraction 2, methods 6), calls 22
+  malformed attempts 0, API errors 0, truncated answers 0, answers with thinking text 0
+  token counts missing in 0 attempts
+  longest prompt + answer: 3334 tokens of num_ctx 16384 (20%)
+  per group (abstraction + 3 methods): 72 s, 15,492 tokens
+  estimate for 17 groups x 3 trials: 1.0 h, 0.79 M tokens
+  checks: PASS
+
+cloud-gemma4-31b  (gemma4:31b at https://ollama.com)
+  identity: {"digest": "221b330d11a8", "size": 62546177752, "context_length": 262144, "quantization_level": "BF16", "parameter_size": "32682372656", "family": "gemma4"}
+  result files 8 (abstraction 2, methods 6), calls 22
+  malformed attempts 0, API errors 0, truncated answers 0, answers with thinking text 0
+  token counts missing in 0 attempts
+  longest prompt + answer: 3362 tokens of num_ctx 16384 (21%)
+  per group (abstraction + 3 methods): 12 s, 15,123 tokens
+  estimate for 17 groups x 3 trials: 0.2 h, 0.77 M tokens
+  checks: PASS
+
+cloud-deepseek-v4-pro-0813  (deepseek-v4-pro:0813 at https://ollama.com)
+  identity: {"digest": "db976f1eacdd", "size": 892744322880, "context_length": 1048576, "quantization_level": "FP8", "parameter_size": "1650497936906", "family": "deepseek4"}
+  result files 8 (abstraction 2, methods 6), calls 22
+  malformed attempts 0, API errors 0, truncated answers 0, answers with thinking text 0
+  token counts missing in 0 attempts
+  longest prompt + answer: 3073 tokens of num_ctx 16384 (19%)
+  per group (abstraction + 3 methods): 21 s, 18,010 tokens
+  estimate for 17 groups x 3 trials: 0.3 h, 0.92 M tokens
+  checks: PASS

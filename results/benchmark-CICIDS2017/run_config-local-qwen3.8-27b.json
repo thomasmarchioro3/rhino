@@ -1,0 +1,95 @@
+{
+ "deployment": "local-qwen3.8-27b",
+ "settings": {
+  "url": "http://localhost:11435",
+  "model": "qwen3.8:27b",
+  "think": false,
+  "options": {
+   "temperature": 0,
+   "num_ctx": 16384,
+   "num_predict": 4096
+  },
+  "system_prompt_sha256": "7747e7215c9025dada37e09cc9266dd119e85608210a90db33edebb081b95ff0",
+  "structured_output": false,
+  "max_attempts": 4
+ },
+ "inputs": {
+  "n_groups": 17,
+  "n_categories": 7,
+  "n_flows": 306378,
+  "groups_llm_side_sha256": "c128cbb5814fbd583e49aba7d7c630cc0217d1f6d17acee4443e5995977577ee",
+  "labels_sha256": "6c591dae4ba6c4c2bc7448e2098d81cbabcde4dc8ffa4d2432c9d794b90029bd",
+  "label_map_sha256": "c74f986ccc282c7fdfb9bd7716b5ae599b579aab67f3f2bfa36b39718e7f0ecb",
+  "prompts_sha256": "798bc139965a71d6bee21dba87bd0421f9b05446b685c1dc3851fa7908db10b2",
+  "partitions_sha256": "a5fcd3f82f5cd636b4fd151138a1e790654f1ae5bc153c193c1b75c2da717ebc",
+  "attack_kb_sha256": "5e8bd63cfeb1223712f8fc911a667b1f518bf9cf6e947eb6acfacb2abed54196"
+ },
+ "groups": [
+  "g000",
+  "g001",
+  "g002",
+  "g003",
+  "g004",
+  "g005",
+  "g006",
+  "g007",
+  "g008",
+  "g009",
+  "g010",
+  "g011",
+  "g012",
+  "g013",
+  "g014",
+  "g015",
+  "g016"
+ ],
+ "methods": [
+  "rhino",
+  "vanilla",
+  "cot"
+ ],
+ "config_hash": "95d30deeb9e496bd84b3882ac24e0653398bda7fa3eff6fd3ddd4959848a5b63",
+ "identity": {
+  "model": "qwen3.8:27b",
+  "url": "http://localhost:11435",
+  "digest": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+  "size": 17741872154,
+  "details": {
+   "parent_model": "qwen3.8:27b-q4_K_M",
+   "format": "gguf",
+   "family": "qwen35",
+   "families": [
+    "qwen35"
+   ],
+   "parameter_size": "27.3B",
+   "quantization_level": "Q4_K_M",
+   "context_length": 262144,
+   "embedding_length": 5120,
+   "runner": "llamacpp"
+  },
+  "context_length": 262144,
+  "show_details": {
+   "parent_model": "qwen3.8:27b-q4_K_M",
+   "format": "gguf",
+   "family": "qwen35",
+   "families": [
+    "qwen35"
+   ],
+   "parameter_size": "27.3B",
+   "quantization_level": "Q4_K_M",
+   "runner": "llamacpp"
+  },
+  "capabilities": [
+   "completion",
+   "vision",
+   "tools",
+   "thinking"
+  ],
+  "parameters": "top_k                          20\ntop_p                          0.95\ndraft_num_predict              4\nmin_p                          0\npresence_penalty               0\nrepeat_penalty                 1\ntemperature                    1"
+ },
+ "code_revision": {
+  "commit": "c34275c1234e2b4eb92ec4339d6448db150f6432",
+  "dirty": false
+ },
+ "started_at": "2026-12-13 01:33:57"
+}

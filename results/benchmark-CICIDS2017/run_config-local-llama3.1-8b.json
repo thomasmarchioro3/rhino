@@ -1,0 +1,92 @@
+{
+ "deployment": "local-llama3.1-8b",
+ "settings": {
+  "url": "http://localhost:11435",
+  "model": "llama3.1:8b",
+  "think": false,
+  "options": {
+   "temperature": 0,
+   "num_ctx": 16384,
+   "num_predict": 4096
+  },
+  "system_prompt_sha256": "7747e7215c9025dada37e09cc9266dd119e85608210a90db33edebb081b95ff0",
+  "structured_output": false,
+  "max_attempts": 4
+ },
+ "inputs": {
+  "n_groups": 17,
+  "n_categories": 7,
+  "n_flows": 306378,
+  "groups_llm_side_sha256": "c128cbb5814fbd583e49aba7d7c630cc0217d1f6d17acee4443e5995977577ee",
+  "labels_sha256": "6c591dae4ba6c4c2bc7448e2098d81cbabcde4dc8ffa4d2432c9d794b90029bd",
+  "label_map_sha256": "c74f986ccc282c7fdfb9bd7716b5ae599b579aab67f3f2bfa36b39718e7f0ecb",
+  "prompts_sha256": "798bc139965a71d6bee21dba87bd0421f9b05446b685c1dc3851fa7908db10b2",
+  "partitions_sha256": "a5fcd3f82f5cd636b4fd151138a1e790654f1ae5bc153c193c1b75c2da717ebc",
+  "attack_kb_sha256": "5e8bd63cfeb1223712f8fc911a667b1f518bf9cf6e947eb6acfacb2abed54196"
+ },
+ "groups": [
+  "g000",
+  "g001",
+  "g002",
+  "g003",
+  "g004",
+  "g005",
+  "g006",
+  "g007",
+  "g008",
+  "g009",
+  "g010",
+  "g011",
+  "g012",
+  "g013",
+  "g014",
+  "g015",
+  "g016"
+ ],
+ "methods": [
+  "rhino",
+  "vanilla",
+  "cot"
+ ],
+ "config_hash": "91ae0dcd45edb4a9b79496dcb291ca2013a3e3d0209dd240cea9b7bacc05c20d",
+ "identity": {
+  "model": "llama3.1:8b",
+  "url": "http://localhost:11435",
+  "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "size": 4920753328,
+  "details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "llama",
+   "families": [
+    "llama"
+   ],
+   "parameter_size": "8.0B",
+   "quantization_level": "Q4_K_M",
+   "context_length": 131072,
+   "embedding_length": 4096,
+   "runner": "ggml"
+  },
+  "context_length": 131072,
+  "show_details": {
+   "parent_model": "",
+   "format": "gguf",
+   "family": "llama",
+   "families": [
+    "llama"
+   ],
+   "parameter_size": "8.0B",
+   "quantization_level": "Q4_K_M"
+  },
+  "capabilities": [
+   "completion",
+   "tools"
+  ],
+  "parameters": "stop                           \"<|start_header_id|>\"\nstop                           \"<|end_header_id|>\"\nstop                           \"<|eot_id|>\""
+ },
+ "code_revision": {
+  "commit": "0a8a518586e7eb694050fbb55b771a4032151a9b",
+  "dirty": false
+ },
+ "started_at": "2026-12-13 00:59:19"
+}

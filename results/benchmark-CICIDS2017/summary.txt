@@ -1,0 +1,240 @@
+RHINO benchmark on CICIDS2017: outputs/benchmark/CICIDS2017
+
+1. Coverage and failures (per method, summed over trials)
+
+deployment                   method   trials    groups   ok empty exhaust fallbk retries malformed api_err trunc max ctx
+cloud-deepseek-v4-pro-0813   rhino         3   51/51     51     0       0      0       0         0       0     0    3621
+cloud-deepseek-v4-pro-0813   vanilla       3   51/51     51     0       0      0       0         0       0     0    2234
+cloud-deepseek-v4-pro-0813   cot           3   51/51     51     0       0      0       0         0       0     0    2234
+cloud-gemma4-31b             rhino         3   51/51     51     0       0      0       0         0       0     0    3488
+cloud-gemma4-31b             vanilla       3   51/51     51     0       0      0       0         0       0     0    2082
+cloud-gemma4-31b             cot           3   51/51     51     0       0      0       0         0       0     0    2082
+local-gemma4-31b             rhino         3   51/51     51     0       0      0       0         0       0     0    3513
+local-gemma4-31b             vanilla       3   51/51     51     0       0      0       0         0       0     0    2093
+local-gemma4-31b             cot           3   51/51     51     0       0      0       0         0       0     0    2093
+local-llama3.1-8b            rhino         3   51/51     51     0       0      0       0         0       0     0    3156
+local-llama3.1-8b            vanilla       3   51/51     51     0       0      0       0         0       0     0    1721
+local-llama3.1-8b            cot           3   51/51     51     0       0      0       3         3       0     3    4835
+local-qwen3.8-27b            rhino         3   51/51     51     0       0      0       0         0       0     0    3968
+local-qwen3.8-27b            vanilla       3   51/51     51     0       0      0       0         0       0     0    2214
+local-qwen3.8-27b            cot           3   51/51     51     0       0      0       0         0       0     0    2522
+
+2. Paper comparison: technique top-1 micro accuracy (%), mean ± sample std over trials
+   Reference: Table IV, Llama-3.3-70B-Instruct on CICIDS2017.
+
+deployment                   method    n         accuracy            paper  gap (pp)
+cloud-deepseek-v4-pro-0813   rhino     3    39.81 ± 47.54    81.68 ± 30.47    -41.87
+cloud-deepseek-v4-pro-0813   vanilla   3    12.29 ±  0.73     1.27 ±  0.85    +11.02
+cloud-deepseek-v4-pro-0813   cot       3    67.40 ± 26.01     6.94 ±  4.49    +60.46
+cloud-gemma4-31b             rhino     3    12.86 ±  0.02    81.68 ± 30.47    -68.82
+cloud-gemma4-31b             vanilla   3     5.93 ±  5.96     1.27 ±  0.85     +4.66
+cloud-gemma4-31b             cot       3     9.40 ±  6.01     6.94 ±  4.49     +2.46
+local-gemma4-31b             rhino     3    42.37 ± 25.62    81.68 ± 30.47    -39.31
+local-gemma4-31b             vanilla   3    60.20 ± 25.76     1.27 ±  0.85    +58.93
+local-gemma4-31b             cot       3    45.42 ± 26.93     6.94 ±  4.49    +38.48
+local-llama3.1-8b            rhino     3     0.00 ±  0.00    81.68 ± 30.47    -81.68
+local-llama3.1-8b            vanilla   3     0.04 ±  0.00     1.27 ±  0.85     -1.23
+local-llama3.1-8b            cot       3    10.38 ±  0.00     6.94 ±  4.49     +3.44
+local-qwen3.8-27b            rhino     3    12.82 ±  0.03    81.68 ± 30.47    -68.86
+local-qwen3.8-27b            vanilla   3    12.69 ±  0.00     1.27 ±  0.85    +11.42
+local-qwen3.8-27b            cot       3     2.44 ±  0.03     6.94 ±  4.49     -4.50
+
+3. Paired RHINO gain over the baselines (technique top-1 micro, pp; same trial and
+   abstraction). Paper Table IV gains: +74.74 over CoT, +80.41 over Vanilla.
+
+cloud-deepseek-v4-pro-0813   RHINO - cot      -27.59 ± 26.03  per trial: -51.72, -31.05, +0.00
+cloud-deepseek-v4-pro-0813   RHINO - vanilla   27.52 ± 46.80  per trial: +0.97, +0.04, +81.56
+cloud-gemma4-31b             RHINO - cot        3.46 ±  6.00  per trial: +0.00, +10.38, +0.00
+cloud-gemma4-31b             RHINO - vanilla    6.94 ±  5.97  per trial: +10.38, +10.38, +0.04
+local-gemma4-31b             RHINO - cot       -3.05 ± 17.99  per trial: -22.57, +12.85, +0.57
+local-gemma4-31b             RHINO - vanilla  -17.83 ± 26.90  per trial: -43.19, +10.38, -20.67
+local-llama3.1-8b            RHINO - cot      -10.38 ±  0.00  per trial: -10.38, -10.38, -10.38
+local-llama3.1-8b            RHINO - vanilla   -0.04 ±  0.00  per trial: -0.04, -0.04, -0.04
+local-qwen3.8-27b            RHINO - cot       10.38 ±  0.00  per trial: +10.38, +10.38, +10.38
+local-qwen3.8-27b            RHINO - vanilla    0.14 ±  0.03  per trial: +0.11, +0.15, +0.15
+
+4a. Technique-level micro and macro accuracy (%), mean ± std over trials
+
+deployment                   method        top-1 micro      top-3 micro      top-5 micro      top-1 macro      top-3 macro      top-5 macro
+cloud-deepseek-v4-pro-0813   rhino       39.81 ± 47.54    39.81 ± 47.54    39.81 ± 47.54    50.72 ± 10.52    50.72 ± 10.52    50.72 ± 10.52
+cloud-deepseek-v4-pro-0813   vanilla     12.29 ±  0.73    68.27 ± 26.05    68.27 ± 26.05    39.90 ±  3.22    56.81 ±  8.74    57.41 ±  7.87
+cloud-deepseek-v4-pro-0813   cot         67.40 ± 26.01    78.62 ± 29.78    78.81 ± 29.45    55.25 ± 11.02    58.51 ± 11.40    58.54 ± 11.36
+cloud-gemma4-31b             rhino       12.86 ±  0.02    13.07 ±  0.34    13.07 ±  0.34    55.73 ±  1.22    56.47 ±  1.25    56.47 ±  1.25
+cloud-gemma4-31b             vanilla      5.93 ±  5.96    23.24 ± 17.93    23.24 ± 17.93    45.45 ±  6.41    58.84 ±  2.94    58.84 ±  2.94
+cloud-gemma4-31b             cot          9.40 ±  6.01    23.24 ± 17.93    23.24 ± 17.93    50.97 ±  8.92    58.84 ±  2.94    58.84 ±  2.94
+local-gemma4-31b             rhino       42.37 ± 25.62    53.26 ± 41.63    53.26 ± 41.63    54.19 ±  3.73    63.06 ±  7.81    63.06 ±  7.81
+local-gemma4-31b             vanilla     60.20 ± 25.76    99.35 ±  1.06    99.35 ±  1.06    43.55 ±  3.55    71.33 ±  0.17    71.33 ±  0.17
+local-gemma4-31b             cot         45.42 ± 26.93    77.03 ± 16.15    77.03 ± 16.15    50.49 ±  8.83    67.67 ±  2.65    67.67 ±  2.65
+local-llama3.1-8b            rhino        0.00 ±  0.00     0.00 ±  0.00     0.08 ±  0.00     0.00 ±  0.00     0.00 ±  0.00     5.05 ±  0.00
+local-llama3.1-8b            vanilla      0.04 ±  0.00    10.42 ±  0.00    10.51 ±  0.03     2.12 ±  0.00    16.40 ±  0.00    21.57 ±  1.56
+local-llama3.1-8b            cot         10.38 ±  0.00    10.44 ±  0.00    10.44 ±  0.00    14.29 ±  0.00    19.00 ±  0.00    19.00 ±  0.00
+local-qwen3.8-27b            rhino       12.82 ±  0.03    14.13 ±  0.03    14.15 ±  0.00    53.31 ±  1.56    56.45 ±  1.56    57.35 ±  0.00
+local-qwen3.8-27b            vanilla     12.69 ±  0.00    12.89 ±  0.00    12.89 ±  0.00    45.13 ±  0.00    57.14 ±  0.00    57.14 ±  0.00
+local-qwen3.8-27b            cot          2.44 ±  0.03    43.94 ±  0.00    43.94 ±  0.00    39.03 ±  1.56    62.24 ±  0.00    62.24 ±  0.00
+
+   Paper Table II, CICIDS2017 technique-level micro (top-1 / top-3 / top-5 means):
+   GPT       rhino 98.54/99.56/99.62   cot 2.61/14.18/25.94   vanilla 2.91/14.36/14.49
+   Claude    rhino 81.43/99.23/99.29   cot 72.55/95.46/96.30   vanilla 2.93/45.28/98.90
+   Gemini    rhino 96.52/99.25/99.26   cot 25.72/55.73/55.75   vanilla 2.93/20.71/56.08
+   DeepSeek  rhino 94.21/99.63/99.73   cot 39.29/55.94/56.09   vanilla 5.12/5.69/17.16
+
+4b. Tactic-level micro and macro accuracy (%), mean ± std over trials
+
+deployment                   method        top-1 micro      top-3 micro      top-5 micro      top-1 macro      top-3 macro      top-5 macro
+cloud-deepseek-v4-pro-0813   rhino       95.00 ±  0.58    95.86 ±  0.17    95.86 ±  0.17    59.78 ±  9.72    61.34 ±  8.13    61.34 ±  8.13
+cloud-deepseek-v4-pro-0813   vanilla     67.48 ± 26.73    78.62 ± 29.78    95.86 ±  0.17    48.95 ±  6.53    58.51 ± 11.40    61.93 ±  7.67
+cloud-deepseek-v4-pro-0813   cot         67.40 ± 26.01    78.62 ± 29.78    78.81 ± 29.45    55.25 ± 11.02    58.51 ± 11.40    58.54 ± 11.36
+cloud-gemma4-31b             rhino       58.50 ± 11.51    59.13 ± 11.59    60.37 ± 10.51    63.22 ±  0.67    64.73 ±  1.90    64.93 ±  1.72
+cloud-gemma4-31b             vanilla     51.75 ± 15.09    60.37 ± 12.71    60.37 ± 12.71    52.97 ±  7.26    66.12 ±  3.11    66.12 ±  3.11
+cloud-gemma4-31b             cot         55.22 ±  9.70    59.13 ± 11.59    59.13 ± 11.59    58.49 ±  7.96    64.73 ±  1.90    64.73 ±  1.90
+local-gemma4-31b             rhino       97.98 ±  0.59    98.93 ±  0.94    99.96 ±  0.00    63.31 ±  1.42    71.26 ±  0.15    71.43 ±  0.00
+local-gemma4-31b             vanilla     88.40 ±  0.93    99.96 ±  0.00    99.96 ±  0.00    48.18 ±  0.89    71.43 ±  0.00    71.43 ±  0.00
+local-gemma4-31b             cot         95.34 ±  6.74    98.93 ±  0.94    98.93 ±  0.94    58.68 ±  9.69    71.26 ±  0.15    71.26 ±  0.15
+local-llama3.1-8b            rhino        0.00 ±  0.00    10.38 ±  0.00    64.02 ±  0.00     0.00 ±  0.00    14.29 ±  0.00    42.40 ±  0.00
+local-llama3.1-8b            vanilla      0.00 ±  0.00     0.11 ±  0.00     0.13 ±  0.00     0.00 ±  0.00    24.17 ±  0.00    34.20 ±  0.00
+local-llama3.1-8b            cot          0.00 ±  0.00     0.05 ±  0.00     0.08 ±  0.00     0.00 ±  0.00    17.22 ±  0.00    27.24 ±  0.00
+local-qwen3.8-27b            rhino       43.88 ±  0.03    45.19 ±  0.03    99.39 ±  0.00    58.41 ±  1.56    61.55 ±  1.56    71.34 ±  0.00
+local-qwen3.8-27b            vanilla     45.00 ±  0.00    45.20 ±  0.00    45.20 ±  0.00    50.43 ±  0.00    62.44 ±  0.00    62.44 ±  0.00
+local-qwen3.8-27b            cot          2.44 ±  0.03    45.20 ±  0.00    45.20 ±  0.00    39.03 ±  1.56    62.44 ±  0.00    62.44 ±  0.00
+
+   Paper Table II, CICIDS2017 tactic-level micro (top-1 / top-3 / top-5 means):
+   GPT       rhino 99.37/99.56/99.62   cot 2.61/22.09/33.85   vanilla 2.91/14.49/22.40
+   Claude    rhino 99.53/99.65/99.71   cot 72.55/98.05/98.89   vanilla 2.93/45.71/99.33
+   Gemini    rhino 99.18/99.66/99.68   cot 50.22/99.00/99.02   vanilla 2.97/9.07/44.44
+   DeepSeek  rhino 99.54/99.64/99.74   cot 41.88/55.89/58.62   vanilla 7.70/10.86/40.44
+
+5. Technique top-1 accuracy per category (%), mean over trials (flow-weighted inside a category)
+
+deployment                   method        Botnet    DoS/DDoS FTP-Patator  Heartbleed    Portscan SSH-Patator  Web Attack
+cloud-deepseek-v4-pro-0813   rhino           90.0        31.7       100.0         0.0       100.0        33.3         0.0
+cloud-deepseek-v4-pro-0813   vanilla         78.8         0.5       100.0         0.0       100.0         0.0         0.0
+cloud-deepseek-v4-pro-0813   cot             90.0        63.4       100.0         0.0       100.0        33.3         0.0
+cloud-gemma4-31b             rhino           90.1         0.0       100.0         0.0       100.0       100.0         0.0
+cloud-gemma4-31b             vanilla         84.8         0.0       100.0         0.0        33.3       100.0         0.0
+cloud-gemma4-31b             cot             90.1         0.0       100.0         0.0        66.7       100.0         0.0
+local-gemma4-31b             rhino           45.3        34.0       100.0         0.0       100.0       100.0         0.0
+local-gemma4-31b             vanilla         38.5        66.4       100.0         0.0         0.0       100.0         0.0
+local-gemma4-31b             cot             45.3        41.5       100.0         0.0        66.7       100.0         0.0
+local-llama3.1-8b            rhino            0.0         0.0         0.0         0.0         0.0         0.0         0.0
+local-llama3.1-8b            vanilla         14.8         0.0         0.0         0.0         0.0         0.0         0.0
+local-llama3.1-8b            cot              0.0         0.0         0.0         0.0       100.0         0.0         0.0
+local-qwen3.8-27b            rhino           73.2         0.0       100.0         0.0       100.0       100.0         0.0
+local-qwen3.8-27b            vanilla         15.9         0.0       100.0         0.0       100.0       100.0         0.0
+local-qwen3.8-27b            cot             73.2         0.0       100.0         0.0         0.0       100.0         0.0
+
+6. g007 (DoS Hulk, 51.7% of the flow weight; expected T1499): rank of T1499 per trial
+   and, for RHINO, where it appears in the stages (partitions that propose it, rank after
+   fusion, rank after refinement).
+
+cloud-deepseek-v4-pro-0813   rhino    trial 1: rank -  top5 [T1498 T1119 T1020]  partitions - fused - final - (never proposed)
+cloud-deepseek-v4-pro-0813   rhino    trial 2: rank -  top5 [T1498 T1595 T1071 T1020]  partitions - fused - final - (never proposed)
+cloud-deepseek-v4-pro-0813   rhino    trial 3: rank 1  top5 [T1499 T1498]  partitions [5] fused 2 final 1 (kept)
+cloud-deepseek-v4-pro-0813   vanilla  trial 1: rank 2  top5 [T1498 T1499 T1114 T1003 T1190]
+cloud-deepseek-v4-pro-0813   vanilla  trial 2: rank -  top5 [T1190 T1110 T1595 T1071 T1498]
+cloud-deepseek-v4-pro-0813   vanilla  trial 3: rank 2  top5 [T1498 T1499 T1114 T1595 T1071]
+cloud-deepseek-v4-pro-0813   cot      trial 1: rank 1  top5 [T1499 T1498 T1119 T1567 T1071]
+cloud-deepseek-v4-pro-0813   cot      trial 2: rank -  top5 [T1041 T1567 T1005 T1071 T1105]
+cloud-deepseek-v4-pro-0813   cot      trial 3: rank 1  top5 [T1499 T1498 T1583 T1119 T1560]
+cloud-gemma4-31b             rhino    trial 1: rank -  top5 [T1119 T1213 T1083 T1071 T1567]  partitions - fused - final - (never proposed)
+cloud-gemma4-31b             rhino    trial 2: rank -  top5 [T1498 T1119 T1020 T1595]  partitions - fused - final - (never proposed)
+cloud-gemma4-31b             rhino    trial 3: rank -  top5 [T1498 T1119 T1595 T1083 T1046]  partitions - fused - final - (never proposed)
+cloud-gemma4-31b             vanilla  trial 1: rank -  top5 [T1020 T1567 T1071 T1595]
+cloud-gemma4-31b             vanilla  trial 2: rank -  top5 [T1498 T1566 T1046 T1020]
+cloud-gemma4-31b             vanilla  trial 3: rank -  top5 [T1498 T1595 T1046]
+cloud-gemma4-31b             cot      trial 1: rank -  top5 [T1041 T1567 T1119]
+cloud-gemma4-31b             cot      trial 2: rank -  top5 [T1498 T1020 T1595]
+cloud-gemma4-31b             cot      trial 3: rank -  top5 [T1498 T1595 T1530]
+local-gemma4-31b             rhino    trial 1: rank -  top5 [T1498 T1119 T1213 T1020 T1595]  partitions - fused - final - (never proposed)
+local-gemma4-31b             rhino    trial 2: rank 1  top5 [T1499 T1498 T1119]  partitions [5] fused 2 final 1 (kept)
+local-gemma4-31b             rhino    trial 3: rank -  top5 [T1498]  partitions - fused - final - (never proposed)
+local-gemma4-31b             vanilla  trial 1: rank 1  top5 [T1499 T1595 T1046]
+local-gemma4-31b             vanilla  trial 2: rank 1  top5 [T1499 T1595 T1046]
+local-gemma4-31b             vanilla  trial 3: rank 2  top5 [T1498 T1499]
+local-gemma4-31b             cot      trial 1: rank 1  top5 [T1499 T1530 T1071]
+local-gemma4-31b             cot      trial 2: rank 1  top5 [T1499 T1566 T1041]
+local-gemma4-31b             cot      trial 3: rank 2  top5 [T1498 T1499]
+local-llama3.1-8b            rhino    trial 1: rank -  top5 [T1595 T1593 T1046 T1498 T1210]  partitions - fused - final - (never proposed)
+local-llama3.1-8b            rhino    trial 2: rank -  top5 [T1595 T1593 T1046 T1498 T1210]  partitions - fused - final - (never proposed)
+local-llama3.1-8b            rhino    trial 3: rank -  top5 [T1595 T1593 T1046 T1498 T1210]  partitions - fused - final - (never proposed)
+local-llama3.1-8b            vanilla  trial 1: rank -  top5 [T1590 T1047 T1591 T1046 T1592]
+local-llama3.1-8b            vanilla  trial 2: rank -  top5 [T1590 T1047 T1591 T1046 T1592]
+local-llama3.1-8b            vanilla  trial 3: rank -  top5 [T1590 T1047 T1591 T1046 T1592]
+local-llama3.1-8b            cot      trial 1: rank -  top5 [T1043 T1046 T1590 T1591 T1047]
+local-llama3.1-8b            cot      trial 2: rank -  top5 [T1043 T1046 T1590 T1591 T1047]
+local-llama3.1-8b            cot      trial 3: rank -  top5 [T1043 T1046 T1590 T1591 T1047]
+local-qwen3.8-27b            rhino    trial 1: rank -  top5 [T1595 T1046 T1110 T1190 T1498]  partitions - fused - final - (never proposed)
+local-qwen3.8-27b            rhino    trial 2: rank -  top5 [T1595 T1046 T1110 T1190 T1498]  partitions - fused - final - (never proposed)
+local-qwen3.8-27b            rhino    trial 3: rank -  top5 [T1595 T1046 T1110 T1190 T1498]  partitions - fused - final - (never proposed)
+local-qwen3.8-27b            vanilla  trial 1: rank -  top5 [T1046 T1071 T1029 T1041 T1090]
+local-qwen3.8-27b            vanilla  trial 2: rank -  top5 [T1046 T1071 T1029 T1041 T1090]
+local-qwen3.8-27b            vanilla  trial 3: rank -  top5 [T1046 T1071 T1029 T1041 T1090]
+local-qwen3.8-27b            cot      trial 1: rank -  top5 [T1595 T1595 T1071 T1190 T1041]
+local-qwen3.8-27b            cot      trial 2: rank -  top5 [T1595 T1595 T1071 T1190 T1041]
+local-qwen3.8-27b            cot      trial 3: rank -  top5 [T1595 T1595 T1071 T1190 T1041]
+
+7. RHINO: where the expected technique is lost, over all groups and trials (count of group predictions)
+
+deployment                          never proposed     dropped at fusion dropped at refinement                  kept
+cloud-deepseek-v4-pro-0813                      21                     7                     0                    23
+cloud-gemma4-31b                                27                     0                     0                    24
+local-gemma4-31b                                19                     1                     0                    31
+local-llama3.1-8b                               33                    12                     0                     6
+local-qwen3.8-27b                               21                     3                     0                    27
+
+8. Cost per trial (mean over trials). 'full' counts the shared abstraction in every
+   method; 'deployment actual' counts it once per group and trial.
+
+deployment                   method    in tok full out tok full  in tok meth out tok meth wall s full  median s    p95 s
+cloud-deepseek-v4-pro-0813   rhino         223,825       40,704      205,123       28,826         293      17.4     21.4
+cloud-deepseek-v4-pro-0813   vanilla        32,570       19,148       13,868        7,270         110       6.2      8.5
+cloud-deepseek-v4-pro-0813   cot            33,760       22,398       15,058       10,519         128       7.3     10.2
+cloud-deepseek-v4-pro-0813   actual        252,750       58,493                                   397   (all methods + abstraction once)
+cloud-gemma4-31b             rhino         204,561       33,893      182,008       26,107         162       9.0     13.8
+cloud-gemma4-31b             vanilla        32,538       12,734        9,985        4,949          49       2.7      4.5
+cloud-gemma4-31b             cot            33,728       14,988       11,175        7,202          55       3.1      4.8
+cloud-gemma4-31b             actual        225,721       46,044                                   205   (all methods + abstraction once)
+local-gemma4-31b             rhino         204,623       33,349      182,070       25,414         861      49.3     66.3
+local-gemma4-31b             vanilla        32,681       12,741       10,128        4,806         300      15.6     25.1
+local-gemma4-31b             cot            33,871       14,917       11,318        6,982         331      17.8     26.1
+local-gemma4-31b             actual        226,070       45,137                                 1,107   (all methods + abstraction once)
+local-llama3.1-8b            rhino         186,428       40,474      168,345       34,197         495      28.4     33.9
+local-llama3.1-8b            vanilla        26,657       12,310        8,574        6,033         148       8.0     12.6
+local-llama3.1-8b            cot            28,586       18,405       10,503       12,128         206       9.3     22.1
+local-llama3.1-8b            actual        205,505       58,634                                   692   (all methods + abstraction once)
+local-qwen3.8-27b            rhino         237,467       43,366      215,982       31,876         887      49.0     71.7
+local-qwen3.8-27b            vanilla        35,225       20,818       13,740        9,328         375      20.9     28.9
+local-qwen3.8-27b            cot            36,432       27,395       14,947       15,905         478      26.1     38.7
+local-qwen3.8-27b            actual        266,154       68,599                                 1,307   (all methods + abstraction once)
+
+9. Sensitivity (not the main metric): technique top-1 / top-5 micro accuracy (%) when
+   T1498 Network Denial of Service is also accepted for the DoS/DDoS groups (expected T1499
+   Endpoint Denial of Service). Mean ± std over trials.
+
+cloud-deepseek-v4-pro-0813   rhino    top-1  95.00 ±  0.58   top-5  95.84 ±  0.15
+cloud-deepseek-v4-pro-0813   vanilla  top-1  67.48 ± 26.73   top-5  95.86 ±  0.17
+cloud-deepseek-v4-pro-0813   cot      top-1  67.40 ± 26.01   top-5  78.81 ± 29.45
+cloud-gemma4-31b             rhino    top-1  58.50 ± 11.51   top-5  60.36 ± 10.50
+cloud-gemma4-31b             vanilla  top-1  51.75 ± 15.09   top-5  60.37 ± 12.71
+cloud-gemma4-31b             cot      top-1  55.22 ±  9.70   top-5  59.13 ± 11.59
+local-gemma4-31b             rhino    top-1  97.98 ±  0.59   top-5  99.95 ±  0.02
+local-gemma4-31b             vanilla  top-1  88.40 ±  0.93   top-5  99.96 ±  0.00
+local-gemma4-31b             cot      top-1  95.34 ±  6.74   top-5  98.93 ±  0.94
+local-llama3.1-8b            rhino    top-1   0.00 ±  0.00   top-5  53.64 ±  0.00
+local-llama3.1-8b            vanilla  top-1   0.04 ±  0.00   top-5  10.51 ±  0.03
+local-llama3.1-8b            cot      top-1  10.38 ±  0.00   top-5  10.44 ±  0.00
+local-qwen3.8-27b            rhino    top-1  43.88 ±  0.03   top-5  99.39 ±  0.00
+local-qwen3.8-27b            vanilla  top-1  45.00 ±  0.00   top-5  45.20 ±  0.00
+local-qwen3.8-27b            cot      top-1   2.44 ±  0.03   top-5  45.20 ±  0.00
+
+10. Representative traces (trial 1)
+
+   outputs/benchmark/CICIDS2017/cloud-deepseek-v4-pro-0813/trial1/rhino/g007.txt
+   outputs/benchmark/CICIDS2017/cloud-deepseek-v4-pro-0813/trial1/rhino/g010.txt
+   outputs/benchmark/CICIDS2017/cloud-gemma4-31b/trial1/rhino/g007.txt
+   outputs/benchmark/CICIDS2017/cloud-gemma4-31b/trial1/rhino/g010.txt
+   outputs/benchmark/CICIDS2017/local-gemma4-31b/trial1/rhino/g007.txt
+   outputs/benchmark/CICIDS2017/local-gemma4-31b/trial1/rhino/g010.txt
+   outputs/benchmark/CICIDS2017/local-llama3.1-8b/trial1/rhino/g007.txt
+   outputs/benchmark/CICIDS2017/local-llama3.1-8b/trial1/rhino/g010.txt
+   outputs/benchmark/CICIDS2017/local-qwen3.8-27b/trial1/rhino/g007.txt
+   outputs/benchmark/CICIDS2017/local-qwen3.8-27b/trial1/rhino/g010.txt
