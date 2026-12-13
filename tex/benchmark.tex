@@ -1,0 +1,307 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+
+\newcommand{\dep}[1]{\texttt{#1}}
+\newcommand{\pp}{\,pp}
+
+\title{RHINO benchmark on local Ollama and Ollama Cloud (CICIDS2017)}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent We ran full RHINO, Vanilla and CoT on CICIDS2017 with 5 model deployments and 3 trials
+each, using \texttt{rhino benchmark}. All 45 method-trials finished with full coverage: 765 group
+predictions and 2,805 model calls. Full details are in \texttt{BENCHMARK.md}; all numbers come from
+\texttt{results/benchmark-CICIDS2017/}.
+
+\section{Summary}
+
+\begin{itemize}
+  \item \textbf{No deployment comes close to the paper.} RHINO technique top-1 micro accuracy is
+    0 to 42\%, against 81.68\% in the paper (Table~IV, Llama-3.3-70B).
+  \item \textbf{RHINO does not beat the simple prompts reliably.} It wins on 2 deployments, loses
+    on 2, and on DeepSeek beats Vanilla but loses to CoT. The paper reports $+74.7$\pp{} over CoT
+    and $+80.4$\pp{} over Vanilla. Here the baselines reach up to 67\%, instead of 1 to 7\%.
+  \item \textbf{One group decides most of the micro score.} Group \texttt{g007} (DoS Hulk) carries
+    51.7\% of the flow weight. Its expected technique is T1499 (Endpoint DoS), but most models
+    answer T1498 (Network DoS). RHINO's partitions did not propose T1499 in 13 of 15
+    deployment-trials.
+  \item \textbf{With equal weight per category (macro), RHINO helps.} RHINO technique top-1 macro
+    is 50.7 to 55.7\% on the four larger models, 8 to 11\pp{} above Vanilla on each.
+  \item \textbf{Heartbleed and Web Attack are never right}, for every deployment and method. The
+    flow features have no payload or HTTP fields.
+  \item \textbf{The runs were clean:} no API errors, no HTTP 429, no empty predictions, no
+    exhausted retries. Only 3 retries in total.
+\end{itemize}
+
+\section{Setup}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+Deployment & Endpoint & Model & Weights \\
+\midrule
+\dep{local-llama3.1-8b}          & local (\texttt{:11435}) & \texttt{llama3.1:8b}          & Q4\_K\_M, 8.0B \\
+\dep{local-qwen3.8-27b}          & local (\texttt{:11435}) & \texttt{qwen3.8:27b}          & Q4\_K\_M, 27.3B \\
+\dep{local-gemma4-31b}           & local (\texttt{:11435}) & \texttt{gemma4:31b}           & Q4\_K\_M, 30.7B \\
+\dep{cloud-gemma4-31b}           & \texttt{ollama.com}     & \texttt{gemma4:31b}           & BF16, 32.7B \\
+\dep{cloud-deepseek-v4-pro-0813} & \texttt{ollama.com}     & \texttt{deepseek-v4-pro:0813} & FP8, 1.65T \\
+\bottomrule
+\end{tabular}
+\caption{Deployments. Weights are as reported by the server.}
+\end{table}
+
+\begin{itemize}
+  \item Same settings for all deployments: temperature 0, seed = trial index (1, 2, 3), thinking
+    off, \texttt{num\_ctx} 16384, \texttt{num\_predict} 4096, same prompts, one request at a time.
+  \item Frozen inputs: 17 groups, 7 categories, 306,378 flows. SHA-256 hashes of flow summaries,
+    labels, prompts, tactic partitions and the ATT\&CK v17.1 catalog are in
+    \texttt{inputs.json}. The model never sees labels.
+  \item The abstraction is made once per deployment, trial and group, and all three methods use it.
+  \item Accuracy is flow-weighted (micro) or equal per category (macro). A sub-technique counts as
+    its parent. We report mean $\pm$ sample standard deviation over 3 trials.
+\end{itemize}
+
+\section{Results}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Deployment & RHINO & gap & CoT & gap & Vanilla & gap \\
+\midrule
+\dep{cloud-deepseek-v4-pro-0813} & $39.81 \pm 47.54$ & $-41.87$ & $67.40 \pm 26.01$ & $+60.46$ & $12.29 \pm 0.73$ & $+11.02$ \\
+\dep{cloud-gemma4-31b}           & $12.86 \pm 0.02$  & $-68.82$ & $9.40 \pm 6.01$   & $+2.46$  & $5.93 \pm 5.96$  & $+4.66$ \\
+\dep{local-gemma4-31b}           & $42.37 \pm 25.62$ & $-39.31$ & $45.42 \pm 26.93$ & $+38.48$ & $60.20 \pm 25.76$ & $+58.93$ \\
+\dep{local-llama3.1-8b}          & $0.00 \pm 0.00$   & $-81.68$ & $10.38 \pm 0.00$  & $+3.44$  & $0.04 \pm 0.00$  & $-1.23$ \\
+\dep{local-qwen3.8-27b}          & $12.82 \pm 0.03$  & $-68.86$ & $2.44 \pm 0.03$   & $-4.50$  & $12.69 \pm 0.00$ & $+11.42$ \\
+\midrule
+\textbf{Paper (Table IV)}        & $\mathbf{81.68 \pm 30.47}$ & & $\mathbf{6.94 \pm 4.49}$ & & $\mathbf{1.27 \pm 0.85}$ & \\
+\bottomrule
+\end{tabular}
+\caption{Technique top-1 micro accuracy (\%). The gap is in percentage points (pp) against Table~IV
+of the paper.}
+\label{tab:main}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrlrl}
+\toprule
+Deployment & RHINO $-$ CoT & per trial & RHINO $-$ Vanilla & per trial \\
+\midrule
+\dep{cloud-deepseek-v4-pro-0813} & $-27.59 \pm 26.03$ & $-51.72, -31.05, +0.00$ & $+27.52 \pm 46.80$ & $+0.97, +0.04, +81.56$ \\
+\dep{cloud-gemma4-31b}           & $+3.46 \pm 6.00$   & $+0.00, +10.38, +0.00$  & $+6.94 \pm 5.97$   & $+10.38, +10.38, +0.04$ \\
+\dep{local-gemma4-31b}           & $-3.05 \pm 17.99$  & $-22.57, +12.85, +0.57$ & $-17.83 \pm 26.90$ & $-43.19, +10.38, -20.67$ \\
+\dep{local-llama3.1-8b}          & $-10.38 \pm 0.00$  & $-10.38$ (3$\times$)    & $-0.04 \pm 0.00$   & $-0.04$ (3$\times$) \\
+\dep{local-qwen3.8-27b}          & $+10.38 \pm 0.00$  & $+10.38$ (3$\times$)    & $+0.14 \pm 0.03$   & $+0.11, +0.15, +0.15$ \\
+\midrule
+\textbf{Paper (Table IV)}        & $\mathbf{+74.74}$ & & $\mathbf{+80.41}$ & \\
+\bottomrule
+\end{tabular}
+\caption{Paired RHINO gain in technique top-1 micro (pp), comparing methods within the same trial.
+The per-trial gains move in big steps (10.38\pp{} = the Portscan group, 51.72\pp{} =
+\texttt{g007}) because a few groups carry most of the flow weight.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Deployment & Method & top-1 micro & top-3 micro & top-5 micro & top-1 macro & top-5 macro \\
+\midrule
+\multirow{3}{*}{\dep{cloud-deepseek-v4-pro-0813}}
+  & RHINO   & 39.81 & 39.81 & 39.81 & 50.72 & 50.72 \\
+  & Vanilla & 12.29 & 68.27 & 68.27 & 39.90 & 57.41 \\
+  & CoT     & 67.40 & 78.62 & 78.81 & 55.25 & 58.54 \\
+\midrule
+\multirow{3}{*}{\dep{cloud-gemma4-31b}}
+  & RHINO   & 12.86 & 13.07 & 13.07 & 55.73 & 56.47 \\
+  & Vanilla &  5.93 & 23.24 & 23.24 & 45.45 & 58.84 \\
+  & CoT     &  9.40 & 23.24 & 23.24 & 50.97 & 58.84 \\
+\midrule
+\multirow{3}{*}{\dep{local-gemma4-31b}}
+  & RHINO   & 42.37 & 53.26 & 53.26 & 54.19 & 63.06 \\
+  & Vanilla & 60.20 & 99.35 & 99.35 & 43.55 & 71.33 \\
+  & CoT     & 45.42 & 77.03 & 77.03 & 50.49 & 67.67 \\
+\midrule
+\multirow{3}{*}{\dep{local-llama3.1-8b}}
+  & RHINO   &  0.00 &  0.00 &  0.08 &  0.00 &  5.05 \\
+  & Vanilla &  0.04 & 10.42 & 10.51 &  2.12 & 21.57 \\
+  & CoT     & 10.38 & 10.44 & 10.44 & 14.29 & 19.00 \\
+\midrule
+\multirow{3}{*}{\dep{local-qwen3.8-27b}}
+  & RHINO   & 12.82 & 14.13 & 14.15 & 53.31 & 57.35 \\
+  & Vanilla & 12.69 & 12.89 & 12.89 & 45.13 & 57.14 \\
+  & CoT     &  2.44 & 43.94 & 43.94 & 39.03 & 62.24 \\
+\bottomrule
+\end{tabular}
+\caption{Technique-level top-$K$ accuracy (\%), mean over 3 trials. Macro gives each of the 7
+categories the same weight. For comparison, paper Table~II reports RHINO technique top-1/3/5 micro
+of 98.54/99.56/99.62 (GPT), 81.43/99.23/99.29 (Claude), 96.52/99.25/99.26 (Gemini) and
+94.21/99.63/99.73 (DeepSeek).}
+\end{table}
+
+\noindent At the tactic level, RHINO top-1 micro is 95.00\% (DeepSeek) and 97.98\% (local Gemma),
+close to the paper's 99.2 to 99.5\%. It is 58.50\% for cloud Gemma, 43.88\% for Qwen and 0\% for
+Llama.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Deployment & Method & Botnet & DoS/DDoS & FTP-Pat. & Heartbleed & Portscan & SSH-Pat. & Web Att. \\
+\midrule
+\multirow{3}{*}{\dep{cloud-deepseek-v4-pro-0813}}
+  & RHINO   & 90.0 & 31.7 & 100.0 & 0.0 & 100.0 &  33.3 & 0.0 \\
+  & Vanilla & 78.8 &  0.5 & 100.0 & 0.0 & 100.0 &   0.0 & 0.0 \\
+  & CoT     & 90.0 & 63.4 & 100.0 & 0.0 & 100.0 &  33.3 & 0.0 \\
+\midrule
+\multirow{3}{*}{\dep{cloud-gemma4-31b}}
+  & RHINO   & 90.1 &  0.0 & 100.0 & 0.0 & 100.0 & 100.0 & 0.0 \\
+  & Vanilla & 84.8 &  0.0 & 100.0 & 0.0 &  33.3 & 100.0 & 0.0 \\
+  & CoT     & 90.1 &  0.0 & 100.0 & 0.0 &  66.7 & 100.0 & 0.0 \\
+\midrule
+\multirow{3}{*}{\dep{local-gemma4-31b}}
+  & RHINO   & 45.3 & 34.0 & 100.0 & 0.0 & 100.0 & 100.0 & 0.0 \\
+  & Vanilla & 38.5 & 66.4 & 100.0 & 0.0 &   0.0 & 100.0 & 0.0 \\
+  & CoT     & 45.3 & 41.5 & 100.0 & 0.0 &  66.7 & 100.0 & 0.0 \\
+\midrule
+\multirow{3}{*}{\dep{local-llama3.1-8b}}
+  & RHINO   &  0.0 &  0.0 &   0.0 & 0.0 &   0.0 &   0.0 & 0.0 \\
+  & Vanilla & 14.8 &  0.0 &   0.0 & 0.0 &   0.0 &   0.0 & 0.0 \\
+  & CoT     &  0.0 &  0.0 &   0.0 & 0.0 & 100.0 &   0.0 & 0.0 \\
+\midrule
+\multirow{3}{*}{\dep{local-qwen3.8-27b}}
+  & RHINO   & 73.2 &  0.0 & 100.0 & 0.0 & 100.0 & 100.0 & 0.0 \\
+  & Vanilla & 15.9 &  0.0 & 100.0 & 0.0 & 100.0 & 100.0 & 0.0 \\
+  & CoT     & 73.2 &  0.0 & 100.0 & 0.0 &   0.0 & 100.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\caption{Technique top-1 accuracy per category (\%), mean over 3 trials. Brute force (T1110) and
+Portscan (T1046) are easy for the larger models. DoS/DDoS decides the micro score.}
+\end{table}
+
+\section{Where RHINO loses the expected technique}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Deployment & never proposed & dropped at fusion & dropped at refinement & kept \\
+\midrule
+\dep{cloud-deepseek-v4-pro-0813} & 21 &  7 & 0 & 23 \\
+\dep{cloud-gemma4-31b}           & 27 &  0 & 0 & 24 \\
+\dep{local-gemma4-31b}           & 19 &  1 & 0 & 31 \\
+\dep{local-llama3.1-8b}          & 33 & 12 & 0 &  6 \\
+\dep{local-qwen3.8-27b}          & 21 &  3 & 0 & 27 \\
+\bottomrule
+\end{tabular}
+\caption{RHINO stage where the expected technique was lost (51 group predictions per deployment).}
+\end{table}
+
+\begin{itemize}
+  \item Refinement never drops the expected technique. Most losses happen earlier, in the tactic
+    partitions.
+  \item For \texttt{g007}, the partition for Command and Control, Exfiltration and Impact proposes
+    T1498 in 14 of 15 deployment-trials, but T1499 only twice. Both times, refinement moved T1499
+    to rank 1 (DeepSeek trial 3, local Gemma trial 2).
+  \item Vanilla and CoT on local Gemma put T1499 at rank 1 in 2 of 3 trials. This is why the
+    baselines win on that deployment.
+\end{itemize}
+
+\section{Why the gap is so large}
+
+\begin{enumerate}
+  \item \textbf{The DoS label.} The reimplementation maps DoS/DDoS to T1499; the paper does not
+    publish its labels. Most answers for DoS Hulk are the sibling technique T1498. If T1498 is also
+    accepted, RHINO technique top-1 micro becomes $95.00 \pm 0.58\%$ (DeepSeek) and
+    $97.98 \pm 0.59\%$ (local Gemma), close to the paper. Cloud Gemma reaches 58.50\%, Qwen
+    43.88\%, and Llama stays at 0\%. We chose this check after seeing the results, so it shows how
+    much the label matters. It is not the main metric.
+  \item \textbf{Flow-only inputs.} CICFlowMeter flows have no URIs or payloads, so web attacks and
+    Heartbleed look like ordinary HTTP or HTTPS sessions.
+  \item \textbf{Reconstructed prompts.} The paper's prompts are not available. Our prompts are
+    written from the paper text.
+  \item \textbf{Different models.} None of the five models is in the paper, whose open-weight
+    setting is Llama-3.3-70B.
+\end{enumerate}
+
+\section{Decisions that can change the numbers}
+
+\begin{enumerate}
+  \item \textbf{Native Ollama API} (\texttt{/api/chat}) instead of the OpenAI-compatible
+    \texttt{/v1}: \texttt{/v1} cannot set \texttt{num\_ctx}, and Ollama cuts long prompts without
+    an error. The longest prompt plus answer used 30\% of \texttt{num\_ctx}.
+  \item \textbf{Repeatability differs per deployment.} Llama and Qwen give the same ranked list in
+    48 of 51 cases across trials, so their standard deviations are close to 0. The Gemma and
+    DeepSeek deployments repeat in only 2 to 6 of 51. Local Gemma gave different answers even with
+    the same prompt and seed; the cause is not confirmed (its model file enables speculative
+    decoding).
+  \item \textbf{The ground truth stays as frozen} (DoS/DDoS $\rightarrow$ T1499).
+  \item \textbf{Local and cloud Gemma are different weights} (Q4\_K\_M against BF16). This
+    benchmark cannot separate the effect of quantization from the effect of hosting.
+\end{enumerate}
+
+\section{Failures and cost}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Deployment & Wall time & Mean per call & Input tokens & Output tokens \\
+\midrule
+\dep{cloud-deepseek-v4-pro-0813} & 19.9 min & 2.12 s & 758,251 & 175,480 \\
+\dep{cloud-gemma4-31b}           & 10.3 min & 1.10 s & 677,164 & 138,132 \\
+\dep{local-gemma4-31b}           & 55.4 min & 5.92 s & 678,209 & 135,410 \\
+\dep{local-llama3.1-8b}          & 34.6 min & 3.68 s & 616,515 & 175,903 \\
+\dep{local-qwen3.8-27b}          & 65.4 min & 6.99 s & 798,463 & 205,798 \\
+\bottomrule
+\end{tabular}
+\caption{Cost for all 3 trials and all methods, with each shared abstraction counted once. No run
+was resumed.}
+\end{table}
+
+\begin{itemize}
+  \item 2,805 model calls and 2,808 attempts. The 3 extra attempts are the same call in each trial
+    (Llama, CoT, group \texttt{g015}): the first answer repeated text until the 4,096-token output
+    limit, and the retry was valid.
+  \item 0 API errors, 0 HTTP 429, 0 exhausted calls, 0 empty predictions, 0 refinement fallbacks.
+  \item Per trial, RHINO uses about 6 times the tokens of Vanilla or CoT (on cloud Gemma: 205k
+    input tokens against 33k, with the shared abstraction counted in each method).
+  \item The cloud sweep used 1.75\,M tokens, plus about 0.2\,M for pilots and tests.
+\end{itemize}
+
+\section{Verification}
+
+\begin{itemize}
+  \item \textbf{Scorer:} \texttt{tests/test\_scoring.py} checks micro, macro and per-category
+    accuracy on a weighted example computed by hand. It passes.
+  \item \textbf{Interrupt and resume:} a pilot stopped with SIGTERM and resumed with
+    \texttt{-{}-resume} ran only the missing results, with no duplicate attempts or token counts.
+  \item \textbf{Base dependencies only:} a pilot runs without the \texttt{dev} group (no MLflow).
+  \item \textbf{Pilots:} all five deployments passed on \texttt{g007} and \texttt{g010}.
+  \item \textbf{MLflow:} 2,622 logged metric values of the 45 runs match \texttt{results.csv}
+    with 0 mismatches.
+\end{itemize}
+
+\end{document}

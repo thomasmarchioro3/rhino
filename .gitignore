@@ -15,3 +15,8 @@ data/
 config.yaml
 outputs/
 .env
+
+# LaTeX build files
+tex/*.aux
+tex/*.log
+tex/*.out
