@@ -340,9 +340,10 @@ def score(root, groups, kb, tracker=None):
     """Score every deployment found under `root`. Writes results.csv, predictions.csv and
     summary.txt in `root`. Returns the rows of results.csv."""
     dep_dirs = sorted(d for d in root.iterdir() if (d / "run_config.json").exists())
-    rows, group_rows = [], []
+    rows, group_rows, dep_flows = [], [], {}
     for dep_dir in dep_dirs:
         config = json.loads((dep_dir / "run_config.json").read_text())
+        dep_flows[dep_dir.name] = sum(g["n_flows"] for g in groups if g["id"] in config["groups"])
         scored = [g for g in groups if g["id"] in config["groups"]]
         for trial_dir in sorted(dep_dir.glob("trial*"), key=lambda p: int(p.name[5:])):
             trial = int(trial_dir.name[5:])
@@ -366,7 +367,7 @@ def score(root, groups, kb, tracker=None):
         raise SystemExit(f"no benchmark results in {root}")
     _write_csv(root / "results.csv", rows)
     _write_csv(root / "predictions.csv", group_rows)
-    (root / "summary.txt").write_text(summary_text(root, rows, group_rows, groups))
+    (root / "summary.txt").write_text(summary_text(root, rows, group_rows, groups, dep_flows))
     print(f"wrote {root / 'results.csv'}, {root / 'predictions.csv'} and {root / 'summary.txt'}")
     return rows
 
@@ -381,7 +382,7 @@ def _write_csv(path, rows):
         writer.writerows(rows)
 
 
-def summary_text(root, rows, group_rows, groups):
+def summary_text(root, rows, group_rows, groups, dep_flows):
     out = [f"RHINO benchmark on CICIDS2017: {root}", ""]
     deps = list(dict.fromkeys(r["deployment"] for r in rows))
     by = {(r["deployment"], r["method"], r["trial"]): r for r in rows}
@@ -502,7 +503,24 @@ def summary_text(root, rows, group_rows, groups):
                        f"{actual['output_tokens'] / actual['trials']:>12,.0f} {'':>12} {'':>12} "
                        f"{actual['wall_s'] / actual['trials']:>11,.0f}   (all methods + abstraction once)")
 
-    out += ["", "9. Representative traces (trial 1)", ""]
+    out += ["", "9. Sensitivity (not the main metric): technique top-1 / top-5 micro accuracy (%) when",
+            "   T1498 Network Denial of Service is also accepted for the DoS/DDoS groups (expected T1499",
+            "   Endpoint Denial of Service). Mean ± std over trials.", ""]
+    for d in deps:
+        total = dep_flows[d]
+        for m in METHODS:
+            vals = {1: [], 5: []}
+            for t in sorted({k[2] for k in by if k[0] == d and k[1] == m}):
+                gs = [g for g in group_rows if (g["deployment"], g["method"], g["trial"]) == (d, m, t)]
+                for k in vals:
+                    hit = sum(g["n_flows"] for g in gs
+                              if any(x == g["gt"] or (g["category"] == "DoS/DDoS" and x == "T1498")
+                                     for x in g["top5"].split()[:k]))
+                    vals[k].append(100 * hit / total)
+            if vals[1]:
+                out.append(f"{d:28} {m:8} top-1 {fmt(*mean_sd(vals[1]))}   top-5 {fmt(*mean_sd(vals[5]))}")
+
+    out += ["", "10. Representative traces (trial 1)", ""]
     for d in deps:
         for gid in ("g007", "g010"):
             path = root / d / "trial1" / "rhino" / f"{gid}.txt"

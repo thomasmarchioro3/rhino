@@ -92,6 +92,54 @@ OpenAI-compatible API cannot change it. The longest RHINO prompts are close to t
 cuts the start of longer prompts. Start the server with a larger context, for example
 `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`.
 
+## Benchmark on Ollama deployments
+
+`rhino benchmark` runs `rhino`, `vanilla` and `cot` on the deployments of `benchmark.yaml` (local
+Ollama on port 11435 and Ollama Cloud) and compares them with the paper. Results and choices are
+in `BENCHMARK.md`.
+
+You need:
+
+- `outputs/CICIDS2017/groups.json` from `rhino prepare`.
+- For the cloud deployments, a `.env` file with `OLLAMA_API_KEY=...`. The client reads the key
+  from this file and sends it only to `https://ollama.com`.
+
+1. Pilot: all three methods on `g007` and `g010`, one trial, in `outputs/benchmark-pilot/`:
+
+   ```bash
+   uv run rhino benchmark --pilot --deployments local-qwen3.8-27b
+   ```
+
+   Last line of the pilot report: `checks: PASS`.
+
+2. Full run: 17 groups, 3 trials, in `outputs/benchmark/`. Add `--resume` to continue a run that
+   stopped. A finished group is never run again.
+
+   ```bash
+   uv run rhino benchmark --deployments local-qwen3.8-27b
+   uv run rhino benchmark --score-only      # score all deployments again
+   ```
+
+   Output in `outputs/benchmark/CICIDS2017/`: `results.csv` (one row per deployment, method and
+   trial), `predictions.csv` (one row per group), `summary.txt` (paper comparison), and one text
+   trace per group prediction in `<deployment>/trial<k>/<method>/g*.txt`.
+
+3. Optional MLflow tracking. MLflow is in the `dev` dependency group, which `uv sync` does not
+   install:
+
+   ```bash
+   uv sync --group dev
+   uv run --group dev mlflow server --host 127.0.0.1 --port 5000 \
+       --backend-store-uri sqlite:///outputs/mlflow/mlflow.db --default-artifact-root outputs/mlflow/artifacts
+   uv run --group dev rhino benchmark --score-only --mlflow
+   uv run --group dev python -m rhino.tracking reconcile outputs/benchmark/CICIDS2017/results.csv
+   ```
+
+   **Warning:** a plain `uv run` removes the `dev` group again. Use `uv run --group dev` while the
+   MLflow server runs.
+
+Test of the scorer on a hand-calculated example: `uv run python tests/test_scoring.py`.
+
 ## Methods
 
 | `-m` | What it is (paper section) |
